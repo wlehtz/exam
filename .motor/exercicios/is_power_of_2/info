@@ -1,0 +1,4 @@
+NIVEL=2
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="is_power_of_2.c"

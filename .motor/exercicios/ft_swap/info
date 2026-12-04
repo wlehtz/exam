@@ -1,0 +1,4 @@
+NIVEL=1
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="ft_swap.c"

@@ -1,0 +1,21 @@
+Assignment name  : ft_is_even
+Expected files   : ft_is_even.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays 'E' if the integer passed as a parameter
+is even, and 'O' if it is odd.
+
+It must be prototyped as follows:
+
+void	ft_is_even(int n);
+
+Examples:
+
+ft_is_even(4)   -> E
+ft_is_even(7)   -> O
+ft_is_even(-3)  -> O
+
+--- Em portugues ---
+Escreva uma funcao que mostra 'E' se o numero for par e 'O' se for impar.
+Atencao com numeros negativos e com o zero. Sem '\n' no final.

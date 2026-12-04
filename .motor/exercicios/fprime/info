@@ -1,0 +1,4 @@
+NIVEL=4
+TIPO=prog
+PERMITIDAS="printf atoi"
+ARQUIVOS="fprime.c"

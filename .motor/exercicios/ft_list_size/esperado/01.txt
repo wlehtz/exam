@@ -1,0 +1,4 @@
+lista de 5 -> 5$
+lista de 3 -> 3$
+lista de 1 -> 1$
+lista vazia (NULL) -> 0$

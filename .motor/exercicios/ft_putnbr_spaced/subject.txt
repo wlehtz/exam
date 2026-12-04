@@ -1,0 +1,23 @@
+Assignment name  : ft_putnbr_spaced
+Expected files   : ft_putnbr_spaced.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays the number passed as a parameter, with
+a space between each digit. If the number is negative, the minus sign
+is displayed right before the first digit (no space between them).
+There is no space at the end. It must handle all possible int values.
+
+It must be prototyped as follows:
+
+void	ft_putnbr_spaced(int nb);
+
+Examples:
+
+ft_putnbr_spaced(42)    -> 4 2
+ft_putnbr_spaced(-305)  -> -3 0 5
+ft_putnbr_spaced(0)     -> 0
+
+--- Em portugues ---
+Mostre o numero com um espaco entre cada digito. O '-' fica colado no
+primeiro digito. Sem espaco no final. Funciona para todos os int.

@@ -1,0 +1,4 @@
+NIVEL=1
+TIPO=prog
+PERMITIDAS="write exit"
+ARQUIVOS="search_and_replace.c"

@@ -1,0 +1,4 @@
+NIVEL=extra
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="ft_tab_sum.c"

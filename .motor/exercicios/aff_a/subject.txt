@@ -1,0 +1,23 @@
+Assignment name  : aff_a
+Expected files   : aff_a.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a program that takes a string, and displays the first 'a' character it
+encounters in it, followed by a newline. If there are no 'a' characters in the
+string, the program just writes a newline. If the number of parameters is not
+1, the program displays 'a' followed by a newline.
+
+Example:
+
+$> ./aff_a "abc" | cat -e
+a$
+$> ./aff_a "RaInB0w d4Sh!" | cat -e
+a$
+$> ./aff_a "ThE skY is bLue" | cat -e
+$
+$> ./aff_a | cat -e
+a$
+
+Resumo PT: com 1 parametro, mostra 'a' se existir 'a' na string (senao so
+'\n'). Com numero de parametros diferente de 1, mostra "a\n".

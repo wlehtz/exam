@@ -1,0 +1,20 @@
+Assignment name  : ft_count_char
+Expected files   : ft_count_char.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that returns how many times the character c appears
+in the string str.
+
+It must be prototyped as follows:
+
+int	ft_count_char(char *str, char c);
+
+Examples:
+
+ft_count_char("banana", 'a')  -> 3
+ft_count_char("hello", 'z')   -> 0
+
+--- Em portugues ---
+Escreva uma funcao que retorna quantas vezes o caractere c aparece
+na string str.

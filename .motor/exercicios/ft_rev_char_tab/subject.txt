@@ -1,0 +1,18 @@
+Assignment name  : ft_rev_char_tab
+Expected files   : ft_rev_char_tab.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that reverses the order of the elements of an array
+of characters. size is the number of characters in the array.
+The array is NOT necessarily terminated by '\0'.
+
+It must be prototyped as follows:
+
+void	ft_rev_char_tab(char *tab, int size);
+
+Example: {'a', 'b', 'c', 'd'}, size = 4  ->  {'d', 'c', 'b', 'a'}
+
+--- Em portugues ---
+Escreva uma funcao que inverte a ordem dos caracteres de um array.
+size e o numero de caracteres. Nao conte com o '\0': use o size.

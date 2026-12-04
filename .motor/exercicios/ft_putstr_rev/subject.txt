@@ -1,0 +1,18 @@
+Assignment name  : ft_putstr_rev
+Expected files   : ft_putstr_rev.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays a string of characters backwards,
+on the standard output.
+
+It must be prototyped as follows:
+
+void	ft_putstr_rev(char *str);
+
+Example: ft_putstr_rev("Hello") displays:
+olleH
+
+--- Em portugues ---
+Escreva uma funcao que mostra uma string de tras para frente.
+Sem '\n' no final.

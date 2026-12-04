@@ -1,0 +1,19 @@
+Assignment name  : ft_print_zigzag
+Expected files   : ft_print_zigzag.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays the alphabet on a single line,
+alternating lowercase and uppercase letters, starting with a lowercase 'a'.
+
+It must be prototyped as follows:
+
+void	ft_print_zigzag(void);
+
+Example output:
+
+aBcDeFgHiJkLmNoPqRsTuVwXyZ
+
+--- Em portugues ---
+Escreva uma funcao que mostra o alfabeto numa unica linha, alternando
+minuscula e maiuscula, comecando por 'a' minusculo. Sem '\n' no final.

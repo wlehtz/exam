@@ -1,0 +1,4 @@
+NIVEL=5
+TIPO=func
+PERMITIDAS="malloc free"
+ARQUIVOS="cycle_detector.c"

@@ -1,0 +1,5 @@
+"Hello" -> "olleH" retorno==str: 1$
+"" -> "" retorno==str: 1$
+"ab" -> "ba" retorno==str: 1$
+"a" -> "a" retorno==str: 1$
+"42 Sao Paulo" -> "oluaP oaS 24" retorno==str: 1$

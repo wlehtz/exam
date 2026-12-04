@@ -1,0 +1,4 @@
+NIVEL=2
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="ft_strpbrk.c"

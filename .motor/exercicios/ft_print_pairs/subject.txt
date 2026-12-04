@@ -1,0 +1,24 @@
+Assignment name  : ft_print_pairs
+Expected files   : ft_print_pairs.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays, in ascending order, all the different
+combinations of two different digits, the first digit being smaller
+than the second one.
+
+The combinations are separated by ", ". There is nothing after the
+last combination.
+
+It must be prototyped as follows:
+
+void	ft_print_pairs(void);
+
+Example output:
+
+01, 02, 03, 04, 05, 06, 07, 08, 09, 12, 13, (...), 78, 79, 89
+
+--- Em portugues ---
+Mostre todas as combinacoes de dois digitos diferentes, com o primeiro
+menor que o segundo, em ordem crescente, separadas por ", ".
+Nada depois da ultima (nem virgula, nem '\n').

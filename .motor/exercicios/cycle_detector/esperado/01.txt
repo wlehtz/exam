@@ -1,0 +1,6 @@
+sem ciclo (6) -> 0$
+lista vazia -> 0$
+ciclo 5->2 -> 1$
+ciclo 5->5 -> 1$
+1 elemento apontando para si -> 1$
+1 elemento -> 0$

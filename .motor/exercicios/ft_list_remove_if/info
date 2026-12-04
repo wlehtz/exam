@@ -1,0 +1,4 @@
+NIVEL=4
+TIPO=func
+PERMITIDAS="free"
+ARQUIVOS="ft_list_remove_if.c ft_list.h"

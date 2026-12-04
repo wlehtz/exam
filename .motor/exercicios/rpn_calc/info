@@ -1,0 +1,4 @@
+NIVEL=5
+TIPO=prog
+PERMITIDAS="atoi printf write malloc free"
+ARQUIVOS="rpn_calc.c"

@@ -1,0 +1,104 @@
+======================================================================
+  SIMULADOR DE EXAME DA PISCINA 42  (examshell de treino)
+  92 exercicios: 72 do banco do exame (niveis 0 a 5) + 20 extras C00/C01
+======================================================================
+
+INSTALAR NO COMPUTADOR DA 42
+----------------------------
+  cd ~
+  tar -xzf ~/Downloads/treino_exame_42.tar.gz
+  cd treino_exame_42
+  chmod +x *.sh
+
+So usa bash, cc, nm e git (ja existem la). Nada para instalar.
+
+
+MODO PROVA:  ./exame.sh
+-----------------------
+Escolha:
+  1) Prova FINAL  - 8 horas, niveis 0 a 5
+  2) Exame semanal - 4 horas, niveis 0 a 4
+
+Funciona como o examshell:
+  - Cada nivel sorteia 1 exercicio. So passa de nivel validando o atual.
+  - O enunciado fica em  subjects/<exercicio>/subject.en.txt
+  - Voce entrega pelo GIT, numa subpasta com o nome do exercicio:
+
+      cd ~/treino_exame_42/rendu
+      mkdir inter
+      vim inter/inter.c
+      git add inter/
+      git commit -m "inter"
+      git push
+
+  - O grademe corrige SO o que foi enviado com push. Esqueceu o push =
+    "Nothing turned in" = conta como erro (igual na prova!).
+  - Errou: voce recebe OUTRO exercicio do mesmo nivel, valendo menos
+    pontos (100% -> 60% -> 45% -> 30%...).
+  - Modo realista: depois de cada erro tem espera para o proximo grademe
+    (30s, 1min, 2min, 4min, ate 5min).
+  - Comandos: status | grademe | finish | help
+  - Use 2 terminais: um com o examshell, outro com vim + git.
+  - Fechou o terminal sem querer? Rode ./exame.sh de novo e continue.
+
+
+MODO TREINO:  ./treino.sh
+-------------------------
+  - Menu com todos os exercicios por nivel ([ok] = ja passou).
+  - "s 3" sorteia um exercicio do nivel 3 (igual na prova).
+  - Escreva em  treino/<exercicio>/  e digite grademe. Sem git, sem tempo.
+  - ./treino.sh epur_str   vai direto para um exercicio.
+
+
+COMO O CORRETOR AVALIA (logica da moulinette)
+----------------------------------------------
+ 1. Os arquivos pedidos em "Expected files" existem, com o nome exato?
+    (alguns pedem tambem um .h, por ex. ft_list.h ou t_point.h)
+ 2. Compila com  cc -Wall -Wextra -Werror ?  1 warning = FAILURE.
+ 3. PROGRAMA precisa de main. FUNCAO NAO pode ter main.
+ 4. So usa as "Allowed functions"? (printf onde nao pode = FAILURE)
+ 5. Testes escondidos com casos de borda: sem argumentos, argumentos a
+    mais, string vazia "", so espacos, tabs, negativos, INT_MIN, size 0,
+    lista vazia (NULL)...
+ 6. Segfault, loop infinito (5s) = FAILURE.
+ 7. A saida tem que ser IDENTICA, caractere por caractere. Um espaco
+    ou um '\n' a mais ou a menos = FAILURE.
+ 8. Nao tem norminette no exame.
+
+Quando falha, o trace (pasta traces/) mostra QUAL teste falhou, a saida
+esperada e a sua, com $ no fim de cada linha (como cat -e).
+O pacote NAO tem as respostas, so os testes.
+
+
+EXERCICIOS
+----------
+Nivel 0: aff_a aff_first_param aff_last_param aff_z ft_countdown
+         ft_print_numbers hello maff_alpha maff_revalpha only_a only_z
+Nivel 1: first_word fizzbuzz ft_putstr ft_strcpy ft_strlen ft_swap
+         repeat_alpha rev_print rot_13 rotone search_and_replace ulstr
+Nivel 2: alpha_mirror camel_to_snake do_op ft_atoi ft_strcmp ft_strcspn
+         ft_strdup ft_strpbrk ft_strrev ft_strspn inter is_power_of_2
+         last_word max print_bits reverse_bits snake_to_camel swap_bits
+         union wdmatch
+Nivel 3: add_prime_sum epur_str expand_str ft_atoi_base ft_list_size
+         ft_range ft_rrange hidenp lcm paramsum pgcd print_hex
+         rstr_capitalizer str_capitalizer tab_mult
+Nivel 4: flood_fill fprime ft_itoa ft_list_foreach ft_list_remove_if
+         ft_split rev_wstr rostring sort_int_tab sort_list
+Nivel 5: brackets count_alpha cycle_detector rpn_calc
+Extra  : 20 exercicios novos no estilo C00/C01 (so no treino)
+
+
+ARMADILHAS QUE MAIS REPROVAM
+----------------------------
+ - Esquecer o '\n' no final (ou colocar onde nao deve: only_a, print_bits).
+ - Nao tratar "numero de argumentos diferente do pedido".
+ - Esquecer o git push antes do grademe.
+ - Deixar um main() de teste dentro de um exercicio de FUNCAO.
+ - Variavel declarada e nao usada (-Werror reprova).
+ - Nome de pasta/arquivo errado (Inter.c, inter/ft_inter.c...).
+ - Tratar so espaco e esquecer o TAB como separador de palavras.
+
+AVISO: a pontuacao e a espera entre correcoes sao uma aproximacao do
+examshell real. Os enunciados seguem os do banco de exercicios publico
+do exame, com um resumo em portugues no final de cada um.

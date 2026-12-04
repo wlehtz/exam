@@ -1,0 +1,4 @@
+NIVEL=extra
+TIPO=func
+PERMITIDAS="write"
+ARQUIVOS="ft_putstr_rev.c"

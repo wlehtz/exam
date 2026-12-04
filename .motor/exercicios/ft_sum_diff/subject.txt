@@ -1,0 +1,18 @@
+Assignment name  : ft_sum_diff
+Expected files   : ft_sum_diff.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that computes the sum of a and b and stores it in the
+int pointed to by sum, and computes a minus b and stores it in the int
+pointed to by diff.
+
+It must be prototyped as follows:
+
+void	ft_sum_diff(int a, int b, int *sum, int *diff);
+
+Example: a = 5, b = 3  ->  *sum = 8, *diff = 2
+
+--- Em portugues ---
+Escreva uma funcao que guarda a + b no int apontado por sum
+e a - b no int apontado por diff.

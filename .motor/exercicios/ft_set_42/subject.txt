@@ -1,0 +1,15 @@
+Assignment name  : ft_set_42
+Expected files   : ft_set_42.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that takes a pointer to int as a parameter and sets
+the value of that int to 42.
+
+It must be prototyped as follows:
+
+void	ft_set_42(int *nbr);
+
+--- Em portugues ---
+Escreva uma funcao que recebe um ponteiro para int e coloca o valor 42
+dentro do int apontado.

@@ -1,0 +1,4 @@
+NIVEL=3
+TIPO=prog
+PERMITIDAS="write exit"
+ARQUIVOS="add_prime_sum.c"

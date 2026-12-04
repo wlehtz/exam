@@ -1,0 +1,10 @@
+"abc" vs "abc" -> zero$
+"abc" vs "abd" -> negativo$
+"abd" vs "abc" -> positivo$
+"" vs "" -> zero$
+"" vs "a" -> negativo$
+"a" vs "" -> positivo$
+"abc" vs "abcd" -> negativo$
+"abcd" vs "abc" -> positivo$
+"Hello" vs "hello" -> negativo$
+"M-H" vs "a" -> positivo$

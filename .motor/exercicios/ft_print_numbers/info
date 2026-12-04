@@ -1,0 +1,4 @@
+NIVEL=0
+TIPO=func
+PERMITIDAS="write"
+ARQUIVOS="ft_print_numbers.c"

@@ -1,0 +1,4 @@
+NIVEL=2
+TIPO=func
+PERMITIDAS="malloc"
+ARQUIVOS="ft_strdup.c"

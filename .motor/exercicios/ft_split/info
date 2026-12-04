@@ -1,0 +1,4 @@
+NIVEL=4
+TIPO=func
+PERMITIDAS="malloc"
+ARQUIVOS="ft_split.c"

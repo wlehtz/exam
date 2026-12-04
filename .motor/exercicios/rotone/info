@@ -1,0 +1,4 @@
+NIVEL=1
+TIPO=prog
+PERMITIDAS="write"
+ARQUIVOS="rotone.c"

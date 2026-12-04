@@ -1,0 +1,4 @@
+NIVEL=extra
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="ft_set_ptr3.c"

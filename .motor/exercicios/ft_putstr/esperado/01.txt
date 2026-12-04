@@ -1,0 +1,6 @@
+[Hello World]$
+[]$
+[tab	here]$
+[linha$
+nova]$
+[a]$

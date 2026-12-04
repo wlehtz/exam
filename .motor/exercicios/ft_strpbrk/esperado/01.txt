@@ -1,0 +1,6 @@
+"hello world", "ow" -> posicao 4$
+"hello", "xyz" -> NULL$
+"", "abc" -> NULL$
+"abc", "" -> NULL$
+"abc", "c" -> posicao 2$
+"42 Sao Paulo", " " -> posicao 2$

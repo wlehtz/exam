@@ -1,0 +1,4 @@
+NIVEL=0
+TIPO=prog
+PERMITIDAS="write"
+ARQUIVOS="only_z.c"

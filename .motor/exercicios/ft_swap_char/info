@@ -1,0 +1,4 @@
+NIVEL=extra
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="ft_swap_char.c"

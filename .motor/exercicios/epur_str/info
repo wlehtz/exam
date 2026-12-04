@@ -1,0 +1,4 @@
+NIVEL=3
+TIPO=prog
+PERMITIDAS="write"
+ARQUIVOS="epur_str.c"

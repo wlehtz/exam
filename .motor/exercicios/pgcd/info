@@ -1,0 +1,4 @@
+NIVEL=3
+TIPO=prog
+PERMITIDAS="printf atoi malloc free"
+ARQUIVOS="pgcd.c"

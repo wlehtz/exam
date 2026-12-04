@@ -1,0 +1,7 @@
+"Hello World" -> [Hello][World] (2 palavras, termina em NULL)$
+"  lots   of\tspaces\n" -> [lots][of][spaces] (3 palavras, termina em NULL)$
+"" ->  (0 palavras, termina em NULL)$
+"   \t\n " ->  (0 palavras, termina em NULL)$
+"single" -> [single] (1 palavras, termina em NULL)$
+"a b c d e" -> [a][b][c][d][e] (5 palavras, termina em NULL)$
+"\tcomeca e termina\n" -> [comeca][e][termina] (3 palavras, termina em NULL)$

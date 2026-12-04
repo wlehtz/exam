@@ -1,0 +1,4 @@
+NIVEL=3
+TIPO=func
+PERMITIDAS="malloc"
+ARQUIVOS="ft_rrange.c"

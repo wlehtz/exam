@@ -1,0 +1,7 @@
+abcde (size 5) -> edcba$$
+123456 (size 6) -> 654321$$
+x (size 1) -> x$$
+ab (size 2) -> ba$$
+hello (size 5) -> olleh$$
+ (size 0) -> $$
+ollehZZ <- o resto do array nao pode mudar$

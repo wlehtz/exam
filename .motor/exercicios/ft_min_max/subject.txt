@@ -1,0 +1,18 @@
+Assignment name  : ft_min_max
+Expected files   : ft_min_max.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that receives two pointers to int. After the call,
+the int pointed to by a must contain the smaller of the two values and
+the int pointed to by b must contain the larger one.
+
+It must be prototyped as follows:
+
+void	ft_min_max(int *a, int *b);
+
+Example: *a = 7, *b = 3  ->  after the call: *a = 3, *b = 7
+
+--- Em portugues ---
+Escreva uma funcao que recebe dois ponteiros para int. Depois da chamada,
+*a tem o MENOR valor e *b tem o MAIOR valor.

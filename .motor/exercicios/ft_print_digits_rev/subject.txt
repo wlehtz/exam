@@ -1,0 +1,19 @@
+Assignment name  : ft_print_digits_rev
+Expected files   : ft_print_digits_rev.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays all digits in descending order,
+on a single line.
+
+It must be prototyped as follows:
+
+void	ft_print_digits_rev(void);
+
+Example output:
+
+9876543210
+
+--- Em portugues ---
+Escreva uma funcao que mostra todos os digitos em ordem decrescente,
+numa unica linha (sem '\n' no final).

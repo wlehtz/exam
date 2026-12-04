@@ -1,0 +1,4 @@
+NIVEL=5
+TIPO=prog
+PERMITIDAS="write printf"
+ARQUIVOS="count_alpha.c"

@@ -1,0 +1,24 @@
+Assignment name  : ft_print_comb_sum
+Expected files   : ft_print_comb_sum.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays, in ascending order, all the combinations
+of three different digits (first < second < third) whose digits add up
+to n. The combinations are separated by ", ". There is nothing after the
+last one. If no combination exists, the function displays nothing.
+
+It must be prototyped as follows:
+
+void	ft_print_comb_sum(int n);
+
+Examples:
+
+ft_print_comb_sum(6)   -> 015, 024, 123
+ft_print_comb_sum(3)   -> 012
+ft_print_comb_sum(30)  -> (nothing)
+
+--- Em portugues ---
+Mostre, em ordem crescente, todas as combinacoes de 3 digitos diferentes
+(primeiro < segundo < terceiro) cuja SOMA dos digitos seja n, separadas
+por ", ". Se nao existir nenhuma, nao mostra nada.

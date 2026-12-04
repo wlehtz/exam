@@ -1,0 +1,5 @@
+src="Hello" dst="Hello" retorno==s1: 1$
+src="" dst="" retorno==s1: 1$
+src="42 Sao Paulo" dst="42 Sao Paulo" retorno==s1: 1$
+src="a b c" dst="a b c" retorno==s1: 1$
+sobrescrita: d[2] e '\0'? 1 d[3]=Z$

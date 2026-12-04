@@ -1,0 +1,23 @@
+Assignment name  : ft_putnbr_paren
+Expected files   : ft_putnbr_paren.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays the number passed as a parameter.
+Positive numbers and zero are displayed normally. Negative numbers are
+displayed WITHOUT the minus sign, between parentheses.
+The function must handle all possible values of an int.
+
+It must be prototyped as follows:
+
+void	ft_putnbr_paren(int nb);
+
+Examples:
+
+ft_putnbr_paren(42)           -> 42
+ft_putnbr_paren(-42)          -> (42)
+ft_putnbr_paren(-2147483648)  -> (2147483648)
+
+--- Em portugues ---
+Mostre o numero. Se for negativo, mostre sem o '-' e entre parenteses.
+Tem que funcionar para TODOS os valores de int (pense no menor int!).

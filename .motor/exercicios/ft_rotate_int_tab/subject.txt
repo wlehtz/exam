@@ -1,0 +1,18 @@
+Assignment name  : ft_rotate_int_tab
+Expected files   : ft_rotate_int_tab.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that moves every element of an array of integers one
+position to the right. The last element goes to the first position.
+size is the number of elements.
+
+It must be prototyped as follows:
+
+void	ft_rotate_int_tab(int *tab, int size);
+
+Example: {1, 2, 3, 4}  ->  {4, 1, 2, 3}
+
+--- Em portugues ---
+Mova cada elemento do array uma posicao para a direita. O ultimo vai
+para a primeira posicao. Cuidado para nao perder nenhum valor!

@@ -1,0 +1,15 @@
+Assignment name  : ft_swap_char
+Expected files   : ft_swap_char.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that swaps the values of two characters whose
+addresses are passed as parameters.
+
+It must be prototyped as follows:
+
+void	ft_swap_char(char *a, char *b);
+
+--- Em portugues ---
+Escreva uma funcao que troca os valores de dois caracteres cujos
+enderecos sao passados como parametros.

@@ -1,0 +1,7 @@
+"hello world", " " -> 5$
+"hello world", "ol" -> 2$
+"hello", "xyz" -> 5$
+"", "abc" -> 0$
+"abc", "" -> 3$
+"abc", "a" -> 0$
+"42 Sao Paulo", "0123456789" -> 0$

@@ -1,0 +1,4 @@
+NIVEL=2
+TIPO=prog
+PERMITIDAS="write"
+ARQUIVOS="union.c"

@@ -1,0 +1,18 @@
+Assignment name  : ft_tab_sum
+Expected files   : ft_tab_sum.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that returns the sum of all the integers of an array.
+size is the number of elements in the array.
+If size is 0 or negative, the function returns 0.
+
+It must be prototyped as follows:
+
+int	ft_tab_sum(int *tab, int size);
+
+Example: tab = {1, 2, 3, 4, 5}, size = 5  ->  15
+
+--- Em portugues ---
+Escreva uma funcao que retorna a soma de todos os numeros do array.
+Se size for 0 ou negativo, retorna 0.

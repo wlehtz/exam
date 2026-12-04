@@ -1,0 +1,4 @@
+NIVEL=extra
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="ft_sort_int_tab_desc.c"

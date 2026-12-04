@@ -1,0 +1,4 @@
+NIVEL=3
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="ft_list_size.c ft_list.h"

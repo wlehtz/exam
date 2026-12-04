@@ -1,0 +1,15 @@
+Assignment name  : ft_set_ptr3
+Expected files   : ft_set_ptr3.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that takes a pointer to pointer to pointer to int as
+a parameter and sets the value of the int to 21.
+
+It must be prototyped as follows:
+
+void	ft_set_ptr3(int ***nbr);
+
+--- Em portugues ---
+Escreva uma funcao que recebe um ponteiro para ponteiro para ponteiro
+de int e coloca o valor 21 no int la no final da corrente.

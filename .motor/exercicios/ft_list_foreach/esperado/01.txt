@@ -1,0 +1,4 @@
+[um][dois][tres][quatro]$
+[quatro]$
+(lista vazia)$
+{2, 3, 4, 5}$

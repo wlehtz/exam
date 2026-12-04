@@ -1,0 +1,22 @@
+Assignment name  : ft_max_index
+Expected files   : ft_max_index.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that returns the index (position) of the largest
+integer in the array. If the largest value appears more than once,
+return the index of the FIRST one. If size is 0 or negative, return -1.
+
+It must be prototyped as follows:
+
+int	ft_max_index(int *tab, int size);
+
+Examples:
+
+{1, 5, 3}, size 3     -> 1
+{9, 9, 2}, size 3     -> 0
+{-5, -2, -9}, size 3  -> 1
+
+--- Em portugues ---
+Retorne a POSICAO (indice) do maior numero do array. Se o maior aparecer
+mais de uma vez, retorne a posicao do primeiro. Se size <= 0, retorne -1.

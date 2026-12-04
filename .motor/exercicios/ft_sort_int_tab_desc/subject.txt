@@ -1,0 +1,16 @@
+Assignment name  : ft_sort_int_tab_desc
+Expected files   : ft_sort_int_tab_desc.c
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that sorts an array of integers in DESCENDING order
+(from the largest to the smallest). size is the number of elements.
+
+It must be prototyped as follows:
+
+void	ft_sort_int_tab_desc(int *tab, int size);
+
+Example: {5, 1, 4, 2, 3}  ->  {5, 4, 3, 2, 1}
+
+--- Em portugues ---
+Ordene o array do MAIOR para o MENOR. size e o numero de elementos.

@@ -1,0 +1,4 @@
+NIVEL=2
+TIPO=prog
+PERMITIDAS="malloc free realloc write"
+ARQUIVOS="snake_to_camel.c"

@@ -1,0 +1,12 @@
+{a, b, a, c, a}$
+   remove "a" -> {b, c}$
+{x, x, x}$
+   remove "x" -> {}$
+{um, dois, tres}$
+   remove "quatro" -> {um, dois, tres}$
+{um, dois, tres}$
+   remove "tres" -> {um, dois}$
+{b, a, a, b}$
+   remove "b" -> {a, a}$
+{}$
+   remove "a" -> {}$

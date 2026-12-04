@@ -1,0 +1,5 @@
+"abc" -> [cba]$
+"" -> []$
+"Hello World" -> [dlroW olleH]$
+"a" -> [a]$
+"42" -> [24]$

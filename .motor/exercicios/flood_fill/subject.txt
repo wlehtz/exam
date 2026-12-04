@@ -1,0 +1,47 @@
+Assignment name  : flood_fill
+Expected files   : flood_fill.c, t_point.h
+Allowed functions: None
+--------------------------------------------------------------------------------
+
+Write a function that takes a char ** as a 2-dimensional array of char, a
+t_point as the dimensions of this array and a t_point as the starting point.
+
+Starting from the given 'begin' t_point, this function fills an entire zone
+by replacing characters inside with the character 'F'. A zone is an group of
+the same character delimitated horizontally and vertically by other characters
+or the array boundry.
+
+The flood_fill function won't fill diagonally.
+
+The flood_fill function will be prototyped like this:
+  void  flood_fill(char **tab, t_point size, t_point begin);
+
+The t_point structure is prototyped like this: (put it in t_point.h)
+
+  typedef struct  s_point
+  {
+    int           x;
+    int           y;
+  }               t_point;
+
+Example:
+
+$> cat test.c
+[ zone 5x8 com '1' e '0', begin = {7, 4} ]
+$> gcc flood_fill.c test.c -o test; ./test
+11111111
+10001001
+10010001
+10110001
+11100001
+
+FFFFFFFF
+F000F00F
+F00F000F
+F0FF000F
+FFF0000F
+$>
+
+Resumo PT: pinta de 'F' a regiao do mesmo caractere conectada ao ponto
+begin (cima/baixo/esquerda/direita). x = coluna, y = linha.
+Entregue tambem o t_point.h.

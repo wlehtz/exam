@@ -1,0 +1,4 @@
+NIVEL=4
+TIPO=func
+PERMITIDAS=""
+ARQUIVOS="ft_list_foreach.c ft_list.h"

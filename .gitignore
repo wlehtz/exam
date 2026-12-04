@@ -1,0 +1,7 @@
+# gerados durante o uso (nao vao para o GitHub)
+rendu/
+subjects/
+traces/
+treino/
+.estado/
+progresso.txt

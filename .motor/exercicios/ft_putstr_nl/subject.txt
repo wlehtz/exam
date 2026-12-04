@@ -1,0 +1,18 @@
+Assignment name  : ft_putstr_nl
+Expected files   : ft_putstr_nl.c
+Allowed functions: write
+--------------------------------------------------------------------------------
+
+Write a function that displays a string of characters on the standard
+output, followed by a newline ('\n').
+
+It must be prototyped as follows:
+
+void	ft_putstr_nl(char *str);
+
+Example: ft_putstr_nl("Hello") displays:
+Hello$
+
+--- Em portugues ---
+Escreva uma funcao que mostra uma string na saida padrao e depois
+mostra uma quebra de linha ('\n'). Se a string for vazia, mostra so o '\n'.

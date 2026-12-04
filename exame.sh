@@ -1,0 +1,242 @@
+#!/bin/bash
+# =====================================================================
+#  Simulador de examshell da Piscina 42 (treino)
+#  - um exercicio sorteado por nivel
+#  - entrega via git (add / commit / push) na pasta rendu/
+#  - errou: recebe OUTRO exercicio do mesmo nivel, valendo menos
+#  - tempo limite (4h ou 8h)
+# =====================================================================
+RAIZ="$(cd "$(dirname "$0")" && pwd)"
+source "$RAIZ/.motor/corretor.sh"
+EST="$RAIZ/.estado"
+ESTADO="$EST/exame.sh"
+MULT=(100 60 45 30 20 10)
+
+# ----------------------------------------------------------------- estado
+salvar() {
+	cat > "$ESTADO" <<EOF
+MODO=$MODO
+NIVEL=$NIVEL
+NIVEL_MAX=$NIVEL_MAX
+EXATUAL=$EXATUAL
+PONTOS=$PONTOS
+ERROS_NIVEL=$ERROS_NIVEL
+ERROS_TOTAL=$ERROS_TOTAL
+INICIO=$INICIO
+DURACAO=$DURACAO
+LIBERA=$LIBERA
+REALISTA=$REALISTA
+NGRADE=$NGRADE
+EOF
+}
+
+base_nivel() {
+	if [ "$MODO" = "final" ]; then
+		local b=(10 15 15 20 20 20); echo "${b[$1]}"
+	else
+		local b=(16 16 20 24 24); echo "${b[$1]}"
+	fi
+}
+
+valor_atual() {
+	local i=$ERROS_NIVEL
+	[ $i -gt 5 ] && i=5
+	echo $(( $(base_nivel "$NIVEL") * MULT[i] / 100 ))
+}
+
+restante() { echo $(( INICIO + DURACAO - $(date +%s) )); }
+
+fmt_tempo() {
+	local s=$1
+	[ $s -lt 0 ] && s=0
+	printf '%dhrs, %dmin and %dsec' $((s / 3600)) $(((s % 3600) / 60)) $((s % 60))
+}
+
+linha() { echo "================================================================================"; }
+
+dar_exercicio() {
+	EXATUAL=$(sortear "$NIVEL" "$1")
+	mkdir -p "$RAIZ/subjects/$EXATUAL"
+	cp "$EXS/$EXATUAL/subject.txt" "$RAIZ/subjects/$EXATUAL/subject.en.txt"
+	if [ -d "$EXS/$EXATUAL/fornecido" ]; then
+		cp "$EXS/$EXATUAL/fornecido/"* "$RAIZ/subjects/$EXATUAL/"
+	fi
+}
+
+status() {
+	linha
+	echo "You are currently at level ${NEGRITO}$NIVEL${RESET} (of $NIVEL_MAX)"
+	echo "Your current grade is ${NEGRITO}$PONTOS${RESET}/100"
+	echo
+	echo "Assignments:"
+	echo "  Level $NIVEL:"
+	echo "    ${AZUL}$EXATUAL${RESET} for $(valor_atual) potential points (Current)"
+	echo
+	echo "The subject is located at: subjects/$EXATUAL/subject.en.txt"
+	echo "You must turn in your files in a ${NEGRITO}subdirectory${RESET} of your Git repository"
+	echo "(rendu/) with the same name as the assignment (rendu/$EXATUAL/)."
+	echo "Of course, you must still respect the file names specified in the subject."
+	echo
+	echo "The end date for this exam is in: $(fmt_tempo "$(restante)")"
+	linha
+}
+
+ajuda() {
+	echo "Comandos do examshell:"
+	echo "  status   - nivel, nota, exercicio atual e tempo"
+	echo "  grademe  - manda corrigir o que esta no git (faca o push antes!)"
+	echo "  finish   - encerra o exame"
+	echo "  help     - esta ajuda"
+	echo
+	echo "Para entregar, em OUTRO terminal:"
+	echo "  cd $RAIZ/rendu"
+	echo "  mkdir -p $EXATUAL && vim $EXATUAL/$EXATUAL.c"
+	echo "  git add $EXATUAL/   &&   git commit -m \"$EXATUAL\"   &&   git push"
+}
+
+fim_exame() {
+	echo
+	linha
+	echo "Exam finished."
+	if [ $NIVEL -gt $NIVEL_MAX ]; then
+		echo "Nivel alcancado: ${NEGRITO}TODOS (0 a $NIVEL_MAX)${RESET}   Nota: ${NEGRITO}$PONTOS/100${RESET}"
+	else
+		echo "Voce parou no nivel ${NEGRITO}$NIVEL${RESET} (passou dos niveis 0 a $((NIVEL - 1)))   Nota: ${NEGRITO}$PONTOS/100${RESET}"
+	fi
+	echo "Exercicios errados: $ERROS_TOTAL   Tempo usado: $(fmt_tempo $(( $(date +%s) - INICIO )))"
+	linha
+	echo "$(date '+%d/%m %H:%M') EXAME $MODO: nota $PONTOS, nivel $NIVEL, erros $ERROS_TOTAL" >> "$RAIZ/progresso.txt"
+	rm -f "$ESTADO"
+	exit 0
+}
+
+novo_exame() {
+	echo
+	echo "Que tipo de exame?"
+	echo "  1) Prova FINAL da Piscina  (8 horas, niveis 0 a 5)"
+	echo "  2) Exame semanal           (4 horas, niveis 0 a 4)"
+	read -r -p "> " r
+	if [ "$r" = "2" ]; then MODO=semanal; NIVEL_MAX=4; DURACAO=$((4 * 3600))
+	else MODO=final; NIVEL_MAX=5; DURACAO=$((8 * 3600)); fi
+	echo
+	echo "Modo realista? Depois de cada erro voce espera para poder corrigir de novo"
+	echo "(30s, 1min, 2min, 4min... ate 5min), como acontece no examshell."
+	read -r -p "(s/n) > " r
+	if [ "$r" = "n" ] || [ "$r" = "N" ]; then REALISTA=0; else REALISTA=1; fi
+
+	rm -rf "$RAIZ/rendu" "$RAIZ/subjects" "$RAIZ/traces" "$EST"
+	mkdir -p "$EST" "$RAIZ/traces"
+	git init -q --bare "$EST/rendu.git" 2>/dev/null
+	git clone -q "$EST/rendu.git" "$RAIZ/rendu" 2>/dev/null
+	git -C "$RAIZ/rendu" config user.name "exam" >/dev/null
+	git -C "$RAIZ/rendu" config user.email "exam@student.42sp.org.br" >/dev/null
+	NIVEL=0; PONTOS=0; ERROS_NIVEL=0; ERROS_TOTAL=0; LIBERA=0; NGRADE=0
+	INICIO=$(date +%s)
+	dar_exercicio ""
+	salvar
+}
+
+# ------------------------------------------------------------- grademe
+grademe() {
+	local agora src tmp trace v espera
+	agora=$(date +%s)
+	if [ $agora -lt $LIBERA ]; then
+		echo "${AMARELO}You must wait $((LIBERA - agora)) seconds before grading again.${RESET}"
+		return
+	fi
+	echo "Before continuing, please make ABSOLUTELY SURE that you are in the right"
+	echo "directory, that you didn't forget anything, etc..."
+	read -r -p "Are you sure you want to be graded for $EXATUAL? (y/n) " r
+	[ "$r" = "y" ] || [ "$r" = "yes" ] || [ "$r" = "s" ] || return
+
+	NGRADE=$((NGRADE + 1))
+	tmp="$(mktemp -d)"
+	printf "Fetching your repository"
+	git clone -q "$EST/rendu.git" "$tmp/repo" 2>/dev/null
+	if [ $REALISTA -eq 1 ]; then
+		for v in 1 2 3 4 5 6; do sleep 1; printf "."; done
+	fi
+	echo
+	echo "Waiting for the correction..."
+	trace="$RAIZ/traces/$(printf '%02d' $NGRADE)-$EXATUAL.trace"
+	src="$tmp/repo/$EXATUAL"
+
+	if [ ! -d "$src" ] || [ -z "$(ls -A "$src" 2>/dev/null)" ]; then
+		echo "${VERMELHO}>>>>>>>>>> FAILURE <<<<<<<<<<${RESET}"
+		echo "Nothing turned in: nao existe a pasta '$EXATUAL/' no seu repositorio remoto."
+		echo "Voce fez  git add  +  git commit  +  git push  ?"
+		echo "Nothing turned in for $EXATUAL (pasta $EXATUAL/ nao encontrada no git)" > "$trace"
+		ok=1
+	else
+		corrigir "$EXATUAL" "$src" "$trace"
+		ok=$?
+	fi
+	rm -rf "$tmp"
+
+	if [ $ok -eq 0 ]; then
+		v=$(valor_atual)
+		PONTOS=$((PONTOS + v))
+		echo "${VERDE}You passed this assignment! +$v points.  Grade: $PONTOS/100${RESET}"
+		echo "$(date '+%d/%m %H:%M') exame OK $EXATUAL (nivel $NIVEL)" >> "$RAIZ/progresso.txt"
+		if [ $NIVEL -ge $NIVEL_MAX ]; then
+			echo "${VERDE}Voce completou TODOS os niveis!${RESET}"
+			NIVEL=$((NIVEL + 1))
+			salvar
+			fim_exame
+		fi
+		NIVEL=$((NIVEL + 1)); ERROS_NIVEL=0; LIBERA=0
+		dar_exercicio ""
+	else
+		echo "$(date '+%d/%m %H:%M') exame KO $EXATUAL (nivel $NIVEL)" >> "$RAIZ/progresso.txt"
+		echo "Trace: ${trace#$RAIZ/}"
+		ERROS_NIVEL=$((ERROS_NIVEL + 1)); ERROS_TOTAL=$((ERROS_TOTAL + 1))
+		if [ $REALISTA -eq 1 ]; then
+			espera=$(( 30 * (1 << (ERROS_TOTAL - 1)) ))
+			[ $espera -gt 300 ] && espera=300
+			LIBERA=$(( $(date +%s) + espera ))
+			echo "${AMARELO}Proximo grademe liberado em ${espera}s.${RESET}"
+		fi
+		local antigo=$EXATUAL
+		dar_exercicio "$antigo"
+		echo
+		echo "You have a new assignment at the same level: ${AZUL}$EXATUAL${RESET} for $(valor_atual) potential points."
+		echo "(Seu codigo de $antigo continua no git, mas agora o exercicio e outro.)"
+	fi
+	salvar
+	echo
+	status
+}
+
+# ------------------------------------------------------------------ main
+clear 2>/dev/null
+linha
+echo "  ${NEGRITO}examshell (treino)${RESET} - simulador da prova da Piscina 42"
+linha
+if ! command -v git >/dev/null 2>&1; then echo "Precisa do git instalado."; exit 1; fi
+mkdir -p "$EST"
+if [ -f "$ESTADO" ]; then
+	source "$ESTADO"
+	read -r -p "Ha um exame em andamento (nivel $NIVEL, $EXATUAL). Continuar? (s/n) " r
+	if [ "$r" != "s" ] && [ "$r" != "S" ]; then novo_exame; fi
+else
+	novo_exame
+fi
+
+echo
+status
+echo
+ajuda
+echo
+while true; do
+	if [ "$(restante)" -le 0 ]; then echo "${VERMELHO}Time's up!${RESET}"; fim_exame; fi
+	read -r -p "examshell> " cmd || break
+	case "$cmd" in
+		status) status ;;
+		grademe) grademe ;;
+		finish)
+			read -r -p "Tem certeza que quer encerrar o exame? (y/n) " r
+			[ "$r" = "y" ] || [ "$r" = "s" ] && fim_exame ;;
+		help|"") ajuda ;;
+		*) echo "Unknown command: $cmd  (status, grademe, finish, help)" ;;
+	esac
+done

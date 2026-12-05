@@ -144,7 +144,7 @@ sim() { case "$1" in s|sim|y|yes) return 0 ;; *) return 1 ;; esac; }
 modo_texto() {
 	local e t
 	if [ "$REALISTA" = "1" ]; then e="SIM"; else e="NAO"; fi
-	if [ "$REPETIR" = "1" ]; then t="continua no MESMO exercicio"; else t="troca de exercicio (como na prova)"; fi
+	if [ "$REPETIR" = "1" ]; then t="continua no MESMO exercicio"; else t="troca de exercicio (como no examshell)"; fi
 	echo "Configuracao: exame $MODO | espera depois de erro: $e | ao errar: $t"
 }
 
@@ -155,8 +155,10 @@ configurar_modo() {
 	sim "$(perguntar "(s/n) > " "s n sim nao y yes no")" && REALISTA=1 || REALISTA=0
 	echo
 	echo "Quando voce errar um exercicio:"
-	echo "  1) recebe OUTRO exercicio do mesmo nivel (igual na prova)"
-	echo "  2) continua no MESMO exercicio ate acertar (bom para aprender)"
+	echo "  1) recebe OUTRO exercicio do mesmo nivel, valendo menos"
+	echo "     (e assim no examshell de verdade, no semanal E na final)"
+	echo "  2) continua no MESMO exercicio ate acertar"
+	echo "     (so existe no simulador: bom para aprender)"
 	[ "$(perguntar "(1/2) > " "1 2")" = "2" ] && REPETIR=1 || REPETIR=0
 	[ "$REALISTA" = "0" ] && LIBERA=0
 	echo

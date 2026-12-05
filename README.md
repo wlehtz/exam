@@ -11,7 +11,7 @@ Treino para a prova da Piscina. O simulador funciona como o examshell: sorteia u
 - Funciona com **gcc** e **clang**
 - **Não contém respostas**, só os enunciados, os testes e as saídas esperadas
 
-**Versão atual: v8 (05/12/2026).** A versão aparece no topo da tela quando você abre o `./exame.sh` ou o `./treino.sh`.
+**Versão atual: v9 (05/12/2026).** A versão aparece no topo da tela quando você abre o `./exame.sh` ou o `./treino.sh`.
 
 ---
 
@@ -77,6 +77,9 @@ Comandos do examshell: `status`, `grademe`, `subject`, `modo`, `finish`, `help`.
 ---
 
 ## Histórico de atualizações
+
+### v9 (05/12/2026): texto da opção "quando errar"
+- Deixa claro que receber OUTRO exercício ao errar é o comportamento do examshell de verdade **tanto no exame semanal quanto na final**, e que continuar no mesmo exercício só existe no simulador.
 
 ### v8 (05/12/2026): auditoria e avisos antes de corrigir
 - **Aviso antes do `grademe`:** se você tem arquivo alterado e **não commitado**, ou commit **sem `git push`**, o simulador avisa antes de corrigir (o corretor só vê o que foi enviado).

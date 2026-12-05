@@ -58,6 +58,7 @@ linha() { echo "================================================================
 
 dar_exercicio() {
 	EXATUAL=$(sortear "$NIVEL" "$1")
+	rm -rf "$RAIZ/subjects"
 	mkdir -p "$RAIZ/subjects/$EXATUAL"
 	cp "$EXS/$EXATUAL/subject.txt" "$RAIZ/subjects/$EXATUAL/subject.en.txt"
 	if [ -d "$EXS/$EXATUAL/fornecido" ]; then
@@ -260,7 +261,8 @@ grademe() {
 		echo "Trace: ${trace#$RAIZ/}"
 		ERROS_NIVEL=$((ERROS_NIVEL + 1)); ERROS_TOTAL=$((ERROS_TOTAL + 1))
 		if [ $REALISTA -eq 1 ]; then
-			espera=$(( 30 * (1 << (ERROS_TOTAL - 1)) ))
+			if [ $ERROS_TOTAL -gt 5 ]; then espera=300
+			else espera=$(( 30 * (1 << (ERROS_TOTAL - 1)) )); fi
 			[ $espera -gt 300 ] && espera=300
 			LIBERA=$(( $(date +%s) + espera ))
 			echo "${AMARELO}Proximo grademe liberado em ${espera}s.${RESET}"
@@ -300,7 +302,27 @@ if ! command -v git >/dev/null 2>&1; then echo "Precisa do git instalado."; exit
 mkdir -p "$EST"
 if [ -f "$ESTADO" ]; then
 	source "$ESTADO"
-	sim "$(perguntar "Ha um exame em andamento (nivel $NIVEL, $EXATUAL). Continuar? (s/n) " "s n sim nao y yes no")" || novo_exame
+	if ! sim "$(perguntar "Ha um exame em andamento (nivel $NIVEL, $EXATUAL). Continuar? (s/n) " "s n sim nao y yes no")"; then
+		novo_exame
+	elif [ ! -d "$EST/rendu.git" ] || [ ! -d "$EXS/$EXATUAL" ]; then
+		echo "${AMARELO}O exame salvo esta incompleto (arquivos apagados?). Comecando um novo.${RESET}"
+		novo_exame
+	else
+		# conserta pastas apagadas sem querer
+		if [ ! -d "$RAIZ/rendu/.git" ]; then
+			[ -d "$RAIZ/rendu" ] && mv "$RAIZ/rendu" "$RAIZ/rendu_sem_git_$(date +%H%M%S)"
+			git clone -q "$EST/rendu.git" "$RAIZ/rendu" 2>/dev/null
+			git -C "$RAIZ/rendu" config user.name "exam" >/dev/null
+			git -C "$RAIZ/rendu" config user.email "exam@student.42sp.org.br" >/dev/null
+			echo "${AMARELO}A pasta rendu/ tinha sumido: baixei de novo o que voce ja tinha enviado.${RESET}"
+		fi
+		if [ ! -f "$RAIZ/subjects/$EXATUAL/subject.en.txt" ]; then
+			rm -rf "$RAIZ/subjects"; mkdir -p "$RAIZ/subjects/$EXATUAL"
+			cp "$EXS/$EXATUAL/subject.txt" "$RAIZ/subjects/$EXATUAL/subject.en.txt"
+			[ -d "$EXS/$EXATUAL/fornecido" ] && cp "$EXS/$EXATUAL/fornecido/"* "$RAIZ/subjects/$EXATUAL/"
+		fi
+		mkdir -p "$RAIZ/traces"
+	fi
 else
 	novo_exame
 fi
@@ -313,6 +335,7 @@ echo
 while true; do
 	if [ "$(restante)" -le 0 ]; then echo "${VERMELHO}Time's up!${RESET}"; fim_exame; fi
 	read -r -p "examshell> " cmd || break
+	if [ "$(restante)" -le 0 ]; then echo "${VERMELHO}Time's up!${RESET}"; fim_exame; fi
 	cmd="$(printf '%s' "$cmd" | tr 'A-Z' 'a-z' | tr -d ' \t')"
 	case "$cmd" in
 		status) status ;;

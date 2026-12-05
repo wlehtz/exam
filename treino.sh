@@ -74,7 +74,10 @@ while true; do
 	read -r -p "> " r || exit 0
 	case "$r" in
 		q|sair) exit 0 ;;
-		s\ *) trabalhar "$(sortear "${r#s }" "")" ;;
+		s\ *)
+			ex="$(sortear "${r#s }" "")"
+			if [ -n "$ex" ]; then trabalhar "$ex"
+			else echo "Nivel invalido. Use: s 0, s 1, s 2, s 3, s 4, s 5 ou s extra"; fi ;;
 		*)
 			if [[ "$r" =~ ^[0-9]+$ ]] && [ "$r" -ge 1 ] && [ "$r" -le ${#TODOS[@]} ]; then
 				trabalhar "${TODOS[$((r - 1))]}"

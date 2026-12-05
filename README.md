@@ -8,7 +8,7 @@ Treino para a prova da Piscina 42. O simulador funciona como o examshell: sortei
 - Funciona com **gcc** e **clang**
 - **Não contém respostas**, só os enunciados, os testes e as saídas esperadas
 
-**Versão atual: v4 (05/12/2026).** A versão aparece no topo da tela quando você abre o `./exame.sh` ou o `./treino.sh`.
+**Versão atual: v5 (05/12/2026).** A versão aparece no topo da tela quando você abre o `./exame.sh` ou o `./treino.sh`.
 
 ---
 
@@ -74,6 +74,19 @@ Comandos do examshell: `status`, `grademe`, `modo`, `finish`, `help`.
 ---
 
 ## Histórico de atualizações
+
+### v5 (05/12/2026): revisão geral e mais proteções
+- **Loop infinito que imprime sem parar:** antes podia encher o disco e travar a tela. Agora a saída é cortada e aparece `[SAIDA GIGANTE: ...]`.
+- **Saída muito longa no trace:** mostra no máximo 40 linhas, com aviso de que foi cortada.
+- **Programa que lê o teclado:** não trava mais o corretor esperando digitação.
+- **Pasta `subjects/`:** agora só tem o enunciado do exercício atual. Antes os antigos continuavam lá e confundiam.
+- **Pasta `rendu/` ou `subjects/` apagada sem querer:** ao continuar o exame, ele baixa de novo o que você já tinha enviado e recria o enunciado.
+- **Exame salvo com arquivos faltando:** começa um exame novo em vez de dar erro.
+- **Tempo acabou enquanto você digitava:** o comando não é mais aceito depois do fim da prova.
+- **Muitos erros seguidos:** o cálculo da espera não estoura mais (máximo de 5 min).
+- **Caminho com espaço** (por exemplo `/home/x/minha pasta/exam`): agora funciona.
+- **Treino:** `s 9` (nível que não existe) mostra aviso em vez de dar erro.
+- Crash e timeout aparecem numa linha separada na saída do trace.
 
 ### v4 (05/12/2026): perguntas validadas e aviso de espera
 - **Corrigido:** digitar uma resposta inválida (por exemplo `n]` em vez de `n`) ligava o modo com espera sem avisar. Agora ele avisa "Resposta invalida" e pergunta de novo.

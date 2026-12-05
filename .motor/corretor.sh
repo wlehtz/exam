@@ -7,6 +7,7 @@ MOTOR="$RAIZ/.motor"
 EXS="$MOTOR/exercicios"
 FLAGS="-Wall -Wextra -Werror"
 CC="${CC:-cc}"
+LIMITE=200000   # bytes de saida aceitos por teste (evita encher o disco)
 
 VERDE=$'\033[1;32m'; VERMELHO=$'\033[1;31m'; AMARELO=$'\033[1;33m'
 AZUL=$'\033[1;36m'; NEGRITO=$'\033[1m'; CINZA=$'\033[0;37m'; RESET=$'\033[0m'
@@ -36,6 +37,7 @@ _info() { # exercicio -> carrega NIVEL TIPO PERMITIDAS ARQUIVOS
 _status_execucao() { # codigo de saida -> texto (vazio se normal)
 	local rc=$1
 	if [ "$rc" -eq 124 ] || [ "$rc" -eq 142 ]; then echo "[TIMEOUT: loop infinito ou muito lento]"
+	elif [ "$rc" -eq 141 ]; then echo "[SAIDA GIGANTE: mostrou texto demais (loop infinito com write?)]"
 	elif [ "$rc" -ge 128 ]; then
 		case $((rc - 128)) in
 			11) echo "[CRASH: SEGMENTATION FAULT]" ;;
@@ -57,23 +59,23 @@ rodar_testes() { # exercicio binario destino
 		while IFS= read -r linha || [ -n "$linha" ]; do
 			n=$((n + 1))
 			eval "set -- $linha"
-			_timeout "$bin" "$@" > "$dest/saida.raw" 2>/dev/null
-			rc=$?
+			_timeout "$bin" "$@" < /dev/null 2>/dev/null | head -c "$LIMITE" > "$dest/saida.raw"
+			rc=${PIPESTATUS[0]}
 			{
 				cat -e "$dest/saida.raw"
 				st="$(_status_execucao $rc)"
-				[ -n "$st" ] && echo "$st"
+				[ -n "$st" ] && printf '\n%s\n' "$st"
 			} > "$dest/$(printf '%02d' $n).txt"
 			printf '%s\n' "./$ex $linha" > "$dest/$(printf '%02d' $n).cmd"
 		done < "$EXS/$ex/args"
 		rm -f "$dest/saida.raw"
 	else
-		_timeout "$bin" > "$dest/01.raw" 2>/dev/null
-		rc=$?
+		_timeout "$bin" < /dev/null 2>/dev/null | head -c "$LIMITE" > "$dest/01.raw"
+		rc=${PIPESTATUS[0]}
 		{
 			cat -e "$dest/01.raw"
 			st="$(_status_execucao $rc)"
-			[ -n "$st" ] && echo "$st"
+			[ -n "$st" ] && printf '\n%s\n' "$st"
 		} > "$dest/01.txt"
 		echo "(main de teste da moulinette)" > "$dest/01.cmd"
 		rm -f "$dest/01.raw"
@@ -154,16 +156,29 @@ avisos_extras() { # pasta exercicio
        (entregue so o pedido; a.out, .o e main de teste nao vao no git)"
 }
 
+# mostra no maximo 40 linhas de 300 caracteres (saida gigante nao trava a tela)
+_mostrar() {
+	local l c
+	l=$(wc -l < "$1"); c=$(awk 'length > 300' "$1" | wc -l)
+	head -n 40 "$1" | cut -c1-300
+	if [ "$l" -gt 40 ] || [ "$c" -gt 0 ]; then
+		echo "[... cortado: a saida tem $l linhas e $(wc -c < "$1") caracteres]"
+		[ "$l" -gt 40 ] && grep -E '^\[(CRASH|TIMEOUT|SAIDA GIGANTE)' "$1" | tail -1
+	fi
+}
+
 # --------------------------------------------------------------- correcao
 # corrigir <exercicio> <pasta onde estao os arquivos do aluno> <arquivo trace>
 # retorna 0 = OK, 1 = KO
 corrigir() {
-	local ex="$1" src="$2" trace="$3" tmp f perm proib fornecido inc
+	local ex="$1" src="$2" trace="$3" tmp f perm proib fornecido
+	local -a inc
 	tmp="$(mktemp -d)"
 	_info "$ex"
 	fornecido="$EXS/$ex/fornecido"
-	inc="-I $src $EXTRA_FLAGS"
-	[ -d "$fornecido" ] && inc="-I $fornecido $inc"
+	inc=(-I "$src")
+	[ -d "$fornecido" ] && inc=(-I "$fornecido" -I "$src")
+	[ -n "$EXTRA_FLAGS" ] && inc+=($EXTRA_FLAGS)
 	: > "$trace"
 
 	_ko() {
@@ -192,7 +207,7 @@ $(diagnosticar "$(dirname "$src")" "$ex")"
 	[ -n "$f" ] && echo "$f"
 
 	# 2. compila o arquivo .c sozinho com as flags
-	if ! $CC $FLAGS $inc -c "$src/$ex.c" -o "$tmp/aluno.o" 2> "$tmp/err"; then
+	if ! $CC $FLAGS "${inc[@]}" -c "$src/$ex.c" -o "$tmp/aluno.o" 2> "$tmp/err"; then
 		_ko "Erro de compilacao com: $CC $FLAGS" "$tmp/err"; return 1
 	fi
 
@@ -241,7 +256,7 @@ Permitidas neste exercicio: ${PERMITIDAS:-nenhuma}"; return 1
 		if ! _simbolos T "$tmp/aluno.o" | grep -qx "$ex"; then
 			_ko "Nao encontrei a funcao '$ex' (nome diferente do enunciado? static?)."; return 1
 		fi
-		if ! $CC $FLAGS -I "$MOTOR" $inc "$EXS/$ex/main.c" "$tmp/aluno.o" -o "$tmp/bin" 2> "$tmp/err"; then
+		if ! $CC $FLAGS -I "$MOTOR" "${inc[@]}" "$EXS/$ex/main.c" "$tmp/aluno.o" -o "$tmp/bin" 2> "$tmp/err"; then
 			_ko "Nao compilou com o main de teste (o prototipo esta EXATAMENTE igual ao do enunciado?)" "$tmp/err"; return 1
 		fi
 	fi
@@ -261,9 +276,9 @@ Permitidas neste exercicio: ${PERMITIDAS:-nenhuma}"; return 1
 				echo "(o \$ marca o fim de cada linha, como no cat -e)"
 				echo
 				echo "----------- ESPERADO -----------"
-				cat "$esp"
+				_mostrar "$esp"
 				echo "----------- SUA SAIDA ----------"
-				cat "$tmp/saida/$nome"
+				_mostrar "$tmp/saida/$nome"
 				echo "--------------------------------"
 			} > "$tmp/diff"
 		fi
@@ -298,5 +313,6 @@ sortear() { # nivel [excluir] -> exercicio aleatorio
 		[ "$e" != "$2" ] && l+=("$e")
 	done
 	[ ${#l[@]} -eq 0 ] && l=($(listar_nivel "$1"))
+	[ ${#l[@]} -eq 0 ] && return 1
 	echo "${l[$((RANDOM % ${#l[@]}))]}"
 }

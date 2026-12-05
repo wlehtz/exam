@@ -17,7 +17,7 @@ int	main(void)
 
 	test("Hello");
 	test("");
-	test("42 Sao Paulo");
+	test("Hello Mundo 7");
 	buf[0] = 'a'; buf[1] = 'b'; buf[2] = 'c'; buf[3] = 0;
 	d = ft_strdup(buf);
 	buf[0] = 'X';

@@ -20,7 +20,7 @@ int	main(void)
 
 	test("Hello");
 	test("");
-	test("42 Sao Paulo");
+	test("Hello Mundo 7");
 	test("a b c");
 	d[0] = 'Z'; d[1] = 'Z'; d[2] = 'Z'; d[3] = 'Z'; d[4] = 0;
 	ft_strcpy(d, "ab");

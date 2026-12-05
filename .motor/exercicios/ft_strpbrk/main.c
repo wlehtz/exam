@@ -21,6 +21,6 @@ int	main(void)
 	test("", "abc");
 	test("abc", "");
 	test("abc", "c");
-	test("42 Sao Paulo", " ");
+	test("Hello Mundo 7", " ");
 	return (0);
 }

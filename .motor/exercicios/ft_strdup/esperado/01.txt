@@ -1,4 +1,4 @@
 "Hello" -> "Hello" ponteiro novo: 1$
 "" -> "" ponteiro novo: 1$
-"42 Sao Paulo" -> "42 Sao Paulo" ponteiro novo: 1$
+"Hello Mundo 7" -> "Hello Mundo 7" ponteiro novo: 1$
 copia independente: abc$

@@ -1,6 +1,6 @@
 #!/bin/bash
 # =====================================================================
-#  Simulador de examshell da Piscina 42 (treino)
+#  Simulador de examshell da Piscina (treino)
 #  - um exercicio sorteado por nivel
 #  - entrega via git (add / commit / push) na pasta rendu/
 #  - errou: recebe OUTRO exercicio do mesmo nivel, valendo menos
@@ -191,7 +191,7 @@ novo_exame() {
 	git init -q --bare "$EST/rendu.git" 2>/dev/null
 	git clone -q "$EST/rendu.git" "$RAIZ/rendu" 2>/dev/null
 	git -C "$RAIZ/rendu" config user.name "exam" >/dev/null
-	git -C "$RAIZ/rendu" config user.email "exam@student.42sp.org.br" >/dev/null
+	git -C "$RAIZ/rendu" config user.email "exam@localhost" >/dev/null
 	NIVEL=$NIVEL_INI; PONTOS=0; ERROS_NIVEL=0; ERROS_TOTAL=0; LIBERA=0; NGRADE=0; ULTIMO=""
 	INICIO=$(date +%s)
 	dar_exercicio ""
@@ -311,7 +311,7 @@ grademe() {
 # ------------------------------------------------------------------ main
 clear 2>/dev/null
 linha
-echo "  ${NEGRITO}examshell (treino)${RESET} - simulador da prova da Piscina 42"
+echo "  ${NEGRITO}examshell (treino)${RESET} - simulador da prova da Piscina"
 echo "  versao $(cat "$MOTOR/VERSAO" 2>/dev/null)   |   para atualizar: git pull"
 linha
 if ! command -v git >/dev/null 2>&1; then echo "Precisa do git instalado."; exit 1; fi
@@ -329,7 +329,7 @@ if [ -f "$ESTADO" ]; then
 			[ -d "$RAIZ/rendu" ] && mv "$RAIZ/rendu" "$RAIZ/rendu_sem_git_$(date +%H%M%S)"
 			git clone -q "$EST/rendu.git" "$RAIZ/rendu" 2>/dev/null
 			git -C "$RAIZ/rendu" config user.name "exam" >/dev/null
-			git -C "$RAIZ/rendu" config user.email "exam@student.42sp.org.br" >/dev/null
+			git -C "$RAIZ/rendu" config user.email "exam@localhost" >/dev/null
 			echo "${AMARELO}A pasta rendu/ tinha sumido: baixei de novo o que voce ja tinha enviado.${RESET}"
 		fi
 		if [ ! -f "$RAIZ/subjects/$EXATUAL/subject.en.txt" ]; then

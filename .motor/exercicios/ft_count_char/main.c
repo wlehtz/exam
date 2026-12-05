@@ -11,7 +11,7 @@ int	main(void)
 	test("", 'x');
 	test("hello", 'z');
 	test("aaaa", 'a');
-	test("Piscina 42", ' ');
+	test("Bom dia", ' ');
 	test("AaAa", 'A');
 	return (0);
 }

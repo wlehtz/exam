@@ -1,5 +1,5 @@
 #!/bin/bash
-# Motor de correcao no estilo da moulinette/examshell da 42.
+# Motor de correcao no estilo da moulinette/examshell.
 # Nao contem nenhuma resposta: so os testes e as saidas esperadas.
 
 RAIZ="${RAIZ:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"

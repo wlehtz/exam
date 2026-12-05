@@ -14,7 +14,7 @@ int	main(void)
 	char	b[] = "";
 	char	c[] = "ab";
 	char	d[] = "a";
-	char	e[] = "42 Sao Paulo";
+	char	e[] = "Hello Mundo 7";
 
 	test(a);
 	test(b);

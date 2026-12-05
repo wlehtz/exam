@@ -2,5 +2,5 @@ ft_count_char("banana", 'a') -> 3$
 ft_count_char("", 'x') -> 0$
 ft_count_char("hello", 'z') -> 0$
 ft_count_char("aaaa", 'a') -> 4$
-ft_count_char("Piscina 42", ' ') -> 1$
+ft_count_char("Bom dia", ' ') -> 1$
 ft_count_char("AaAa", 'A') -> 2$

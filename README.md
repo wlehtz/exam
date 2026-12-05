@@ -1,9 +1,9 @@
-# Simulador de examshell da Piscina 42
+# Simulador de examshell da Piscina
 
 > ⭐ **Este simulador te ajudou? Dê uma estrela no repositório!**
 > Clique em **Star** no canto superior direito desta página. É rápido, ajuda o projeto a chegar em mais gente da Piscina e me motiva a continuar melhorando.
 
-Treino para a prova da Piscina 42. O simulador funciona como o examshell: sorteia um exercício por nível, a entrega é feita pelo git e um corretor no estilo da moulinette avalia o código.
+Treino para a prova da Piscina. O simulador funciona como o examshell: sorteia um exercício por nível, a entrega é feita pelo git e um corretor no estilo da moulinette avalia o código.
 
 - 72 exercícios do banco do exame (níveis 0 a 5) + 20 exercícios extras no estilo C00/C01
 - Programas (argc/argv) e funções, com testes de casos de borda
@@ -11,13 +11,13 @@ Treino para a prova da Piscina 42. O simulador funciona como o examshell: sortei
 - Funciona com **gcc** e **clang**
 - **Não contém respostas**, só os enunciados, os testes e as saídas esperadas
 
-**Versão atual: v6 (05/12/2026).** A versão aparece no topo da tela quando você abre o `./exame.sh` ou o `./treino.sh`.
+**Versão atual: v7 (05/12/2026).** A versão aparece no topo da tela quando você abre o `./exame.sh` ou o `./treino.sh`.
 
 ---
 
 ## Instalar
 
-No computador da 42 (só precisa de bash, cc e git, que já vêm instalados):
+No computador da escola (só precisa de bash, cc e git, que já vêm instalados):
 
 ```bash
 cd ~
@@ -38,7 +38,7 @@ git pull
 
 Depois confira no topo da tela se a versão é a mais nova (veja o [histórico](#histórico-de-atualizações)).
 
-> **Atenção:** se você ainda usa a pasta `treino_exame_42`, que veio do arquivo `.tar.gz`, ela é a versão antiga e **não atualiza**. Use a pasta `exam` clonada do GitHub.
+> **Atenção:** se você ainda usa a pasta antiga que veio do arquivo `.tar.gz`, ela é a versão antiga e **não atualiza**. Use a pasta `exam` clonada do GitHub.
 
 **Exame aberto na hora de atualizar:** digite `finish` (ou feche o terminal), rode `git pull` e abra o `./exame.sh` de novo. Ele pergunta se você quer continuar o exame que estava em andamento.
 
@@ -77,6 +77,10 @@ Comandos do examshell: `status`, `grademe`, `subject`, `modo`, `finish`, `help`.
 ---
 
 ## Histórico de atualizações
+
+### v7 (05/12/2026): sem o nome da instituição
+- Removido o nome da instituição dos textos, scripts, enunciados e frases de teste.
+- Corrigido no LEIA-ME: o exemplo de entrega usava a pasta antiga (`treino_exame_...`); agora usa `~/exam/rendu`.
 
 ### v6 (05/12/2026): treino focado, progresso e correção para clang antigo
 - **Corrigido:** em computadores com clang mais antigo, o `ft_list_remove_if` dava erro de compilação para qualquer código (a correção da v2 usava uma opção que o clang antigo não conhece). Agora o simulador testa antes se o compilador aceita a opção.

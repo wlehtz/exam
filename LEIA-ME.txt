@@ -1,10 +1,10 @@
 ======================================================================
-  SIMULADOR DE EXAME DA PISCINA 42  (examshell de treino)
+  SIMULADOR DE EXAME DA PISCINA  (examshell de treino)
   92 exercicios: 72 do banco do exame (niveis 0 a 5) + 20 extras C00/C01
 ======================================================================
 
-INSTALAR NO COMPUTADOR DA 42
-----------------------------
+INSTALAR NO COMPUTADOR DA ESCOLA
+--------------------------------
   cd ~
   git clone https://github.com/wlehtz/exam.git
   cd exam
@@ -14,7 +14,7 @@ ATUALIZAR para a versao mais nova (dentro da pasta exam):
   git pull
 
 A versao aparece no topo quando voce abre o ./exame.sh ou o ./treino.sh.
-(Se voce ainda usa a pasta treino_exame_42 do arquivo .tar.gz, ela e a
+(Se voce ainda usa a pasta antiga do arquivo .tar.gz, ela e a
 versao ANTIGA: use a pasta exam clonada do GitHub.)
 
 So usa bash, cc, nm e git (ja existem la). Nada para instalar.
@@ -33,7 +33,7 @@ Funciona como o examshell:
   - O enunciado fica em  subjects/<exercicio>/subject.en.txt
   - Voce entrega pelo GIT, numa subpasta com o nome do exercicio:
 
-      cd ~/treino_exame_42/rendu
+      cd ~/exam/rendu
       mkdir inter
       vim inter/inter.c
       git add inter/

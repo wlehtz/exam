@@ -80,6 +80,7 @@ status() {
 	echo "Of course, you must still respect the file names specified in the subject."
 	echo
 	echo "The end date for this exam is in: $(fmt_tempo "$(restante)")"
+	echo "${CINZA}$(modo_texto)${RESET}"
 	if [ -n "$ULTIMO" ]; then
 		echo
 		echo "${CINZA}Ultima correcao: $ULTIMO${RESET}"
@@ -91,6 +92,7 @@ ajuda() {
 	echo "Comandos do examshell:"
 	echo "  status   - nivel, nota, exercicio atual e tempo"
 	echo "  grademe  - manda corrigir o que esta no git (faca o push antes!)"
+	echo "  modo     - muda a espera e o que acontece quando voce erra"
 	echo "  finish   - encerra o exame"
 	echo "  help     - esta ajuda"
 	echo
@@ -116,25 +118,51 @@ fim_exame() {
 	exit 0
 }
 
+# ----------------------------------------------------------- perguntas
+# perguntar "texto" "respostas validas" -> repete ate a resposta ser valida
+perguntar() {
+	local r
+	while true; do
+		read -r -p "$1" r || exit 0
+		r="$(printf '%s' "$r" | tr 'A-Z' 'a-z' | tr -d ' \t')"
+		case " $2 " in *" $r "*) [ -n "$r" ] && { echo "$r"; return; } ;; esac
+		echo "${AMARELO}Resposta invalida. Digite: $(echo $2 | sed 's/ / ou /g')${RESET}" >&2
+	done
+}
+sim() { case "$1" in s|sim|y|yes) return 0 ;; *) return 1 ;; esac; }
+
+modo_texto() {
+	local e t
+	if [ "$REALISTA" = "1" ]; then e="SIM"; else e="NAO"; fi
+	if [ "$REPETIR" = "1" ]; then t="continua no MESMO exercicio"; else t="troca de exercicio (como na prova)"; fi
+	echo "Configuracao: exame $MODO | espera depois de erro: $e | ao errar: $t"
+}
+
+configurar_modo() {
+	echo
+	echo "Modo realista? Depois de cada erro voce ESPERA para poder corrigir de novo"
+	echo "(30s, 1min, 2min, 4min... ate 5min), como acontece no examshell."
+	sim "$(perguntar "(s/n) > " "s n sim nao y yes no")" && REALISTA=1 || REALISTA=0
+	echo
+	echo "Quando voce errar um exercicio:"
+	echo "  1) recebe OUTRO exercicio do mesmo nivel (igual na prova)"
+	echo "  2) continua no MESMO exercicio ate acertar (bom para aprender)"
+	[ "$(perguntar "(1/2) > " "1 2")" = "2" ] && REPETIR=1 || REPETIR=0
+	[ "$REALISTA" = "0" ] && LIBERA=0
+	echo
+	echo "${NEGRITO}$(modo_texto)${RESET}"
+}
+
 novo_exame() {
 	echo
 	echo "Que tipo de exame?"
 	echo "  1) Prova FINAL da Piscina  (8 horas, niveis 0 a 5)"
 	echo "  2) Exame semanal           (4 horas, niveis 0 a 4)"
-	read -r -p "> " r
+	r="$(perguntar "(1/2) > " "1 2")"
 	if [ "$r" = "2" ]; then MODO=semanal; NIVEL_MAX=4; DURACAO=$((4 * 3600))
 	else MODO=final; NIVEL_MAX=5; DURACAO=$((8 * 3600)); fi
-	echo
-	echo "Modo realista? Depois de cada erro voce espera para poder corrigir de novo"
-	echo "(30s, 1min, 2min, 4min... ate 5min), como acontece no examshell."
-	read -r -p "(s/n) > " r
-	if [ "$r" = "n" ] || [ "$r" = "N" ]; then REALISTA=0; else REALISTA=1; fi
-	echo
-	echo "Quando voce errar um exercicio:"
-	echo "  1) recebe OUTRO exercicio do mesmo nivel (igual na prova)"
-	echo "  2) continua no MESMO exercicio ate acertar (bom para aprender)"
-	read -r -p "> " r
-	if [ "$r" = "2" ]; then REPETIR=1; else REPETIR=0; fi
+	LIBERA=0
+	configurar_modo
 
 	if [ -d "$RAIZ/rendu" ] && [ -n "$(ls -A "$RAIZ/rendu" | grep -v '^.git$')" ]; then
 		mkdir -p "$RAIZ/.backup"
@@ -158,13 +186,17 @@ grademe() {
 	local agora src tmp trace v espera ok
 	agora=$(date +%s)
 	if [ $agora -lt $LIBERA ]; then
-		echo "${AMARELO}You must wait $((LIBERA - agora)) seconds before grading again.${RESET}"
+		echo
+		echo "${AMARELO}================================================================${RESET}"
+		echo "${AMARELO}  NAO CORRIGI: voce precisa esperar mais $((LIBERA - agora)) segundos${RESET}"
+		echo "${AMARELO}  (modo realista: depois de um erro tem espera, como no examshell)${RESET}"
+		echo "${AMARELO}  Para desligar a espera, digite:  modo${RESET}"
+		echo "${AMARELO}================================================================${RESET}"
 		return
 	fi
 	echo "Before continuing, please make ABSOLUTELY SURE that you are in the right"
 	echo "directory, that you didn't forget anything, etc..."
-	read -r -p "Are you sure you want to be graded for $EXATUAL? (y/n) " r
-	[ "$r" = "y" ] || [ "$r" = "yes" ] || [ "$r" = "s" ] || return
+	sim "$(perguntar "Are you sure you want to be graded for $EXATUAL? (y/n) " "y n yes no s sim nao")" || return
 
 	NGRADE=$((NGRADE + 1))
 	local corrigido=$EXATUAL
@@ -268,8 +300,7 @@ if ! command -v git >/dev/null 2>&1; then echo "Precisa do git instalado."; exit
 mkdir -p "$EST"
 if [ -f "$ESTADO" ]; then
 	source "$ESTADO"
-	read -r -p "Ha um exame em andamento (nivel $NIVEL, $EXATUAL). Continuar? (s/n) " r
-	if [ "$r" != "s" ] && [ "$r" != "S" ]; then novo_exame; fi
+	sim "$(perguntar "Ha um exame em andamento (nivel $NIVEL, $EXATUAL). Continuar? (s/n) " "s n sim nao y yes no")" || novo_exame
 else
 	novo_exame
 fi
@@ -282,13 +313,14 @@ echo
 while true; do
 	if [ "$(restante)" -le 0 ]; then echo "${VERMELHO}Time's up!${RESET}"; fim_exame; fi
 	read -r -p "examshell> " cmd || break
+	cmd="$(printf '%s' "$cmd" | tr 'A-Z' 'a-z' | tr -d ' \t')"
 	case "$cmd" in
 		status) status ;;
 		grademe) grademe ;;
+		modo) configurar_modo; salvar ;;
 		finish)
-			read -r -p "Tem certeza que quer encerrar o exame? (y/n) " r
-			[ "$r" = "y" ] || [ "$r" = "s" ] && fim_exame ;;
+			sim "$(perguntar "Tem certeza que quer encerrar o exame? (y/n) " "y n yes no s sim nao")" && fim_exame ;;
 		help|"") ajuda ;;
-		*) echo "Unknown command: $cmd  (status, grademe, finish, help)" ;;
+		*) echo "Unknown command: $cmd  (status, grademe, modo, finish, help)" ;;
 	esac
 done

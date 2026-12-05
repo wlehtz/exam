@@ -4,7 +4,7 @@
 #  - um exercicio sorteado por nivel
 #  - entrega via git (add / commit / push) na pasta rendu/
 #  - errou: recebe OUTRO exercicio do mesmo nivel, valendo menos
-#  - tempo limite (4h ou 8h)
+#  - tempo limite (8h final, 4h semanal, 2h focado)
 # =====================================================================
 RAIZ="$(cd "$(dirname "$0")" && pwd)"
 source "$RAIZ/.motor/corretor.sh"
@@ -113,7 +113,7 @@ fim_exame() {
 	linha
 	echo "Exam finished."
 	if [ $NIVEL -gt $NIVEL_MAX ]; then
-		echo "Nivel alcancado: ${NEGRITO}TODOS (0 a $NIVEL_MAX)${RESET}   Nota: ${NEGRITO}$PONTOS/100${RESET}"
+		echo "Nivel alcancado: ${NEGRITO}TODOS (${NIVEL_INI:-0} a $NIVEL_MAX)${RESET}   Nota: ${NEGRITO}$PONTOS/100${RESET}"
 	else
 		if [ "$NIVEL" -le "${NIVEL_INI:-0}" ]; then
 			echo "Voce parou no nivel ${NEGRITO}$NIVEL${RESET} (nao passou nenhum nivel)   Nota: ${NEGRITO}$PONTOS/100${RESET}"
@@ -188,6 +188,7 @@ novo_exame() {
 	fi
 	rm -rf "$RAIZ/rendu" "$RAIZ/subjects" "$RAIZ/traces" "$EST"
 	mkdir -p "$EST" "$RAIZ/traces"
+	echo $$ > "$EST/pid"
 	git init -q --bare "$EST/rendu.git" 2>/dev/null
 	git clone -q "$EST/rendu.git" "$RAIZ/rendu" 2>/dev/null
 	git -C "$RAIZ/rendu" config user.name "exam" >/dev/null
@@ -196,6 +197,25 @@ novo_exame() {
 	INICIO=$(date +%s)
 	dar_exercicio ""
 	salvar
+}
+
+# avisa (antes de corrigir) se tem coisa que nao foi enviada pelo git
+avisar_nao_enviado() {
+	local r="$RAIZ/rendu" pend br loc rem
+	[ -d "$r/.git" ] || return 0
+	pend="$(git -C "$r" status --porcelain -- "$EXATUAL" 2>/dev/null)"
+	br="$(git -C "$r" symbolic-ref --short HEAD 2>/dev/null)"
+	loc="$(git -C "$r" rev-parse -q --verify HEAD 2>/dev/null)"
+	rem="$(git --git-dir="$EST/rendu.git" rev-parse -q --verify "refs/heads/$br" 2>/dev/null)"
+	if [ -n "$pend" ]; then
+		echo "${AMARELO}ATENCAO: estas mudancas em rendu/$EXATUAL/ NAO foram commitadas:${RESET}"
+		echo "$pend" | sed 's/^/    /'
+		echo "${AMARELO}  -> elas NAO serao corrigidas. Falta: git add + git commit + git push${RESET}"
+	fi
+	if [ -n "$loc" ] && [ "$loc" != "$rem" ]; then
+		echo "${AMARELO}ATENCAO: voce tem commit que NAO foi enviado (falta o git push).${RESET}"
+		echo "${AMARELO}  -> o corretor so ve o que foi enviado com push.${RESET}"
+	fi
 }
 
 # ------------------------------------------------------------- grademe
@@ -211,6 +231,7 @@ grademe() {
 		echo "${AMARELO}================================================================${RESET}"
 		return
 	fi
+	avisar_nao_enviado
 	echo "Before continuing, please make ABSOLUTELY SURE that you are in the right"
 	echo "directory, that you didn't forget anything, etc..."
 	sim "$(perguntar "Are you sure you want to be graded for $EXATUAL? (y/n) " "y n yes no s sim nao")" || return
@@ -316,6 +337,13 @@ echo "  versao $(cat "$MOTOR/VERSAO" 2>/dev/null)   |   para atualizar: git pull
 linha
 if ! command -v git >/dev/null 2>&1; then echo "Precisa do git instalado."; exit 1; fi
 mkdir -p "$EST"
+if [ -f "$EST/pid" ] && kill -0 "$(cat "$EST/pid" 2>/dev/null)" 2>/dev/null; then
+	echo "${VERMELHO}O examshell ja esta aberto em outro terminal.${RESET}"
+	echo "Use a janela que ja esta aberta (ou feche ela antes de abrir de novo)."
+	exit 1
+fi
+echo $$ > "$EST/pid"
+trap 'rm -f "$EST/pid"' EXIT
 if [ -f "$ESTADO" ]; then
 	source "$ESTADO"
 	if ! sim "$(perguntar "Ha um exame em andamento (nivel $NIVEL, $EXATUAL). Continuar? (s/n) " "s n sim nao y yes no")"; then

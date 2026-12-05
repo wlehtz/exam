@@ -124,6 +124,11 @@ novo_exame() {
 	read -r -p "(s/n) > " r
 	if [ "$r" = "n" ] || [ "$r" = "N" ]; then REALISTA=0; else REALISTA=1; fi
 
+	if [ -d "$RAIZ/rendu" ] && [ -n "$(ls -A "$RAIZ/rendu" | grep -v '^.git$')" ]; then
+		mkdir -p "$RAIZ/.backup"
+		mv "$RAIZ/rendu" "$RAIZ/.backup/rendu_$(date +%Y%m%d_%H%M%S)"
+		echo "(O rendu/ do exame anterior foi guardado em .backup/)"
+	fi
 	rm -rf "$RAIZ/rendu" "$RAIZ/subjects" "$RAIZ/traces" "$EST"
 	mkdir -p "$EST" "$RAIZ/traces"
 	git init -q --bare "$EST/rendu.git" 2>/dev/null
@@ -163,9 +168,18 @@ grademe() {
 
 	if [ ! -d "$src" ] || [ -z "$(ls -A "$src" 2>/dev/null)" ]; then
 		echo "${VERMELHO}>>>>>>>>>> FAILURE <<<<<<<<<<${RESET}"
-		echo "Nothing turned in: nao existe a pasta '$EXATUAL/' no seu repositorio remoto."
-		echo "Voce fez  git add  +  git commit  +  git push  ?"
-		echo "Nothing turned in for $EXATUAL (pasta $EXATUAL/ nao encontrada no git)" > "$trace"
+		{
+			echo "Nothing turned in: nao existe a pasta '$EXATUAL/' no seu repositorio (git)."
+			if [ -d "$RAIZ/rendu/$EXATUAL" ] && [ -n "$(ls -A "$RAIZ/rendu/$EXATUAL" 2>/dev/null)" ]; then
+				echo
+				echo "A pasta rendu/$EXATUAL/ existe no SEU computador, mas NAO foi enviada."
+				echo "Faltou:  git add $EXATUAL/  &&  git commit -m \"$EXATUAL\"  &&  git push"
+			else
+				diagnosticar "$tmp/repo" "$EXATUAL" rendu
+				echo "Depois de arrumar: git add -A  &&  git commit -m \"$EXATUAL\"  &&  git push"
+			fi
+		} > "$trace"
+		cat "$trace"
 		ok=1
 	else
 		corrigir "$EXATUAL" "$src" "$trace"

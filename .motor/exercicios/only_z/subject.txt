@@ -5,4 +5,11 @@ Allowed functions: write
 
 Write a program that displays a 'z' character on the standard output.
 
+Example:
+
+$> ./only_z | cat -e
+z$>
+
+(Nao tem '$' depois do 'z': o programa NAO mostra '\n'.)
+
 Resumo PT: mostra so o caractere 'z' (sem '\n').

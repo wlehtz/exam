@@ -29,7 +29,7 @@ _simbolos() { # T|U arquivo.o
 }
 
 _info() { # exercicio -> carrega NIVEL TIPO PERMITIDAS ARQUIVOS
-	NIVEL=""; TIPO=""; PERMITIDAS=""; ARQUIVOS=""
+	NIVEL=""; TIPO=""; PERMITIDAS=""; ARQUIVOS=""; EXTRA_FLAGS=""
 	source "$EXS/$1/info"
 }
 
@@ -80,6 +80,80 @@ rodar_testes() { # exercicio binario destino
 	fi
 }
 
+# ------------------------------------------------- diagnostico da entrega
+# Explica POR QUE a entrega nao foi encontrada e o que mover para onde.
+# diagnosticar <raiz da entrega (rendu ou treino)> <exercicio>
+diagnosticar() {
+	local raiz="$1" ex="$2" f d nome achou=0 esperado label
+	label="${3:-$(basename "$raiz")}"
+	[ "$label" = "repo" ] && label="rendu"
+	_info "$ex"
+	esperado="$(echo "$ARQUIVOS" | sed "s#\([^ ]*\)#$ex/\1#g")"
+	echo
+	echo "O corretor procura exatamente:  $esperado"
+	echo "O que encontrei:"
+	if [ -d "$raiz/$ex" ]; then
+		echo "  - a pasta $ex/ existe e tem: $(ls -A "$raiz/$ex" | tr '\n' ' ')"
+		for f in "$raiz/$ex"/*.c; do
+			[ -f "$f" ] || continue
+			nome="$(basename "$f")"
+			[ "$nome" != "$ex.c" ] && echo "    -> '$nome' esta com o nome errado: renomeie para '$ex.c'"
+		done
+		for f in $ARQUIVOS; do
+			[ -f "$raiz/$ex/$f" ] || echo "    -> falta o arquivo '$f'"
+		done
+		achou=1
+	fi
+	for d in "$raiz"/*/; do
+		[ -d "$d" ] || continue
+		nome="$(basename "$d")"
+		[ "$nome" = "$ex" ] && continue
+		if [ "$(echo "$nome" | tr 'A-Z' 'a-z')" = "$ex" ]; then
+			echo "  - a pasta '$nome/' tem maiuscula: o nome certo e '$ex/' (tudo minusculo)"
+			achou=1
+		elif [ -f "$d/$ex.c" ]; then
+			echo "  - '$nome/$ex.c' esta na pasta errada: mova para '$ex/$ex.c'"
+			achou=1
+		fi
+	done
+	for f in "$raiz"/*; do
+		[ -f "$f" ] || continue
+		nome="$(basename "$f")"
+		case "$nome" in
+			"$ex.c") echo "  - '$nome' esta SOLTO, fora da pasta: mova para '$ex/$nome'"; achou=1 ;;
+			*.c|*.h)
+				if [ -d "$EXS/${nome%.*}" ] && [ "${nome%.*}" != "$ex" ]; then
+					echo "  - '$nome' esta solto e tem o nome de OUTRO exercicio (${nome%.*})."
+					echo "    O exercicio atual e '$ex': o arquivo tem que ser '$ex/$ex.c'"
+				else
+					echo "  - '$nome' esta solto, fora de qualquer pasta"
+				fi
+				achou=1 ;;
+			a.out|*.o) echo "  - '$nome' e um arquivo compilado: apague (nao entregue a.out nem .o)"; achou=1 ;;
+		esac
+	done
+	[ $achou -eq 0 ] && echo "  - nada relacionado a '$ex' (voce fez git add + commit + push?)"
+	echo
+	echo "Como deve ficar:   $label/"
+	for f in $ARQUIVOS; do echo "                     └── $ex/$f"; done
+}
+
+# Avisos (nao reprovam): arquivos que nao deviam estar na pasta do exercicio
+avisos_extras() { # pasta exercicio
+	local f nome lista=""
+	_info "$2"
+	for f in "$1"/* "$1"/.[!.]*; do
+		[ -e "$f" ] || continue
+		nome="$(basename "$f")"
+		case " $ARQUIVOS " in *" $nome "*) continue ;; esac
+		case "$nome" in subject.en.txt|.DS_Store) continue ;; esac
+		[ -d "$EXS/$2/fornecido" ] && [ -f "$EXS/$2/fornecido/$nome" ] && continue
+		lista="$lista $nome"
+	done
+	[ -n "$lista" ] && echo "${AMARELO}Aviso:${RESET} arquivos a mais em $2/:$lista
+       (entregue so o pedido; a.out, .o e main de teste nao vao no git)"
+}
+
 # --------------------------------------------------------------- correcao
 # corrigir <exercicio> <pasta onde estao os arquivos do aluno> <arquivo trace>
 # retorna 0 = OK, 1 = KO
@@ -88,8 +162,8 @@ corrigir() {
 	tmp="$(mktemp -d)"
 	_info "$ex"
 	fornecido="$EXS/$ex/fornecido"
-	inc="-I $src"
-	[ -d "$fornecido" ] && inc="-I $fornecido -I $src"
+	inc="-I $src $EXTRA_FLAGS"
+	[ -d "$fornecido" ] && inc="-I $fornecido $inc"
 	: > "$trace"
 
 	_ko() {
@@ -110,10 +184,12 @@ corrigir() {
 	for f in $ARQUIVOS; do
 		if [ ! -f "$src/$f" ]; then
 			_ko "Arquivo esperado nao encontrado: $ex/$f
-(Confira o nome da pasta, o nome do arquivo e se voce fez git add/commit/push.)"
+$(diagnosticar "$(dirname "$src")" "$ex")"
 			return 1
 		fi
 	done
+	f="$(avisos_extras "$src" "$ex")"
+	[ -n "$f" ] && echo "$f"
 
 	# 2. compila o arquivo .c sozinho com as flags
 	if ! $CC $FLAGS $inc -c "$src/$ex.c" -o "$tmp/aluno.o" 2> "$tmp/err"; then
@@ -138,15 +214,22 @@ A moulinette usa o main dela e da erro de 'multiple definition of main'."; retur
 	proib=""
 	for f in $(_simbolos U "$tmp/aluno.o"); do
 		case "$f" in __*|_GLOBAL_OFFSET_TABLE_|dyld_stub_binder) continue ;; esac
-		case "$perm" in *" $f "*) ;; *) proib="$proib $f" ;; esac
+		case "$perm" in *" $f "*) continue ;; esac
+		# chamadas que o COMPILADOR cria sozinho (ex: int t[256] = {0} vira
+		# memset no clang): so contam se voce escreveu a chamada no codigo
+		case "$f" in
+			memset|memcpy|memmove|bzero)
+				grep -q "\<$f[[:space:]]*(" "$src"/*.c || continue ;;
+			puts|putchar)
+				if ! grep -q "\<$f[[:space:]]*(" "$src"/*.c; then
+					grep -q "\<printf[[:space:]]*(" "$src"/*.c && f="printf"
+				fi ;;
+		esac
+		case "$proib " in *" $f "*) ;; *) proib="$proib $f" ;; esac
 	done
 	if [ -n "$proib" ]; then
-		local dica=""
-		case "$proib" in *puts*|*putchar*) dica="
-(Se voce usou printf: o compilador troca printf(\"...\\n\") por puts/putchar,
- mas de qualquer forma printf NAO e permitido aqui.)" ;; esac
 		_ko "Funcao proibida usada:$proib
-Permitidas neste exercicio: ${PERMITIDAS:-nenhuma}$dica"; return 1
+Permitidas neste exercicio: ${PERMITIDAS:-nenhuma}"; return 1
 	fi
 
 	# 5. monta o executavel de teste

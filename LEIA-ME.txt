@@ -89,6 +89,20 @@ Nivel 5: brackets count_alpha cycle_detector rpn_calc
 Extra  : 20 exercicios novos no estilo C00/C01 (so no treino)
 
 
+ENTREGA NO LUGAR ERRADO
+-----------------------
+Se a pasta ou o arquivo nao estiverem onde o corretor procura, ele mostra
+o que encontrou e para onde mover. Exemplo:
+
+  O corretor procura exatamente:  only_z/only_z.c
+  O que encontrei:
+    - 'a.out' e um arquivo compilado: apague
+    - 'aff_z.c' esta solto e tem o nome de OUTRO exercicio (aff_z).
+
+Tambem avisa quando a pasta existe no seu computador mas faltou o push.
+Para apagar um arquivo que ja foi pro git:  git rm a.out  (ou git add -A).
+
+
 ARMADILHAS QUE MAIS REPROVAM
 ----------------------------
  - Esquecer o '\n' no final (ou colocar onde nao deve: only_a, print_bits).

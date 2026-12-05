@@ -24,3 +24,7 @@ $>
 
 Resumo PT: remove (e da free) todos os elementos cujo data e "igual" a
 data_ref (cmp(data, data_ref) == 0). Cuidado com o primeiro elemento!
+
+Obs.: no clang novo, chamar cmp() com esse prototipo gera o aviso
+"function without a prototype". Este simulador ignora esse aviso especifico
+(senao seria impossivel passar). Na prova, se acontecer, avise o staff.

@@ -5,4 +5,11 @@ Allowed functions: write
 
 Write a program that displays an 'a' character on the standard output.
 
+Example:
+
+$> ./only_a | cat -e
+a$>
+
+(Nao tem '$' depois do 'a': o programa NAO mostra '\n'.)
+
 Resumo PT: mostra so o caractere 'a' (sem '\n').

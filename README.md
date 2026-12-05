@@ -1,5 +1,8 @@
 # Simulador de examshell da Piscina 42
 
+> ⭐ **Este simulador te ajudou? Dê uma estrela no repositório!**
+> Clique em **Star** no canto superior direito desta página. É rápido, ajuda o projeto a chegar em mais gente da Piscina e me motiva a continuar melhorando.
+
 Treino para a prova da Piscina 42. O simulador funciona como o examshell: sorteia um exercício por nível, a entrega é feita pelo git e um corretor no estilo da moulinette avalia o código.
 
 - 72 exercícios do banco do exame (níveis 0 a 5) + 20 exercícios extras no estilo C00/C01
@@ -8,7 +11,7 @@ Treino para a prova da Piscina 42. O simulador funciona como o examshell: sortei
 - Funciona com **gcc** e **clang**
 - **Não contém respostas**, só os enunciados, os testes e as saídas esperadas
 
-**Versão atual: v5 (05/12/2026).** A versão aparece no topo da tela quando você abre o `./exame.sh` ou o `./treino.sh`.
+**Versão atual: v6 (05/12/2026).** A versão aparece no topo da tela quando você abre o `./exame.sh` ou o `./treino.sh`.
 
 ---
 
@@ -69,11 +72,20 @@ git push
 
 Só depois disso digite `grademe` no examshell. O corretor só enxerga o que foi enviado com `git push`.
 
-Comandos do examshell: `status`, `grademe`, `modo`, `finish`, `help`.
+Comandos do examshell: `status`, `grademe`, `subject`, `modo`, `finish`, `help`.
 
 ---
 
 ## Histórico de atualizações
+
+### v6 (05/12/2026): treino focado, progresso e correção para clang antigo
+- **Corrigido:** em computadores com clang mais antigo, o `ft_list_remove_if` dava erro de compilação para qualquer código (a correção da v2 usava uma opção que o clang antigo não conhece). Agora o simulador testa antes se o compilador aceita a opção.
+- **Treino FOCADO** no `./exame.sh` (opção 3): prova de 2 horas que começa no nível que você escolher. Por exemplo, comece no nível 3 para treinar só os níveis mais difíceis.
+- **Tempo restante no prompt:** `examshell [2h31]>`.
+- **Comando `subject`** no exame: mostra o enunciado sem sair do examshell. (Na prova real ele não existe: lá você usa `cat`.)
+- **Progresso no treino:** o menu mostra quantos você já passou em cada nível (`N0: 5/11  N1: 2/12 ...`) e sugere o próximo. Digite `p` para ir direto nele.
+- **Norminette no treino:** depois de um SUCCESS, se a norminette estiver instalada, mostra os avisos de norma. Não reprova, porque no exame não tem norma, mas ajuda nos projetos C00, C01...
+- Os comandos do treino aceitam letra maiúscula e espaço a mais.
 
 ### v5 (05/12/2026): revisão geral e mais proteções
 - **Loop infinito que imprime sem parar:** antes podia encher o disco e travar a tela. Agora a saída é cortada e aparece `[SAIDA GIGANTE: ...]`.
@@ -129,3 +141,7 @@ Comandos do examshell: `status`, `grademe`, `modo`, `finish`, `help`.
 ---
 
 Instruções completas em [LEIA-ME.txt](LEIA-ME.txt).
+
+---
+
+⭐ Gostou? **Deixe uma estrela** no repositório: https://github.com/wlehtz/exam

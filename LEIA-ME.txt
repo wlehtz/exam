@@ -25,6 +25,8 @@ MODO PROVA:  ./exame.sh
 Escolha:
   1) Prova FINAL  - 8 horas, niveis 0 a 5
   2) Exame semanal - 4 horas, niveis 0 a 4
+  3) Treino FOCADO - 2 horas, comeca no nivel que voce escolher
+     (ex: comece no nivel 3 para treinar so os mais dificeis)
 
 Funciona como o examshell:
   - Cada nivel sorteia 1 exercicio. So passa de nivel validando o atual.
@@ -49,7 +51,8 @@ Funciona como o examshell:
     mostra a "Ultima correcao" para voce nao se perder.
   - Modo realista: depois de cada erro tem espera para o proximo grademe
     (30s, 1min, 2min, 4min, ate 5min).
-  - Comandos: status | grademe | finish | help
+  - Comandos: status | grademe | subject | modo | finish | help
+  - O prompt mostra o tempo que falta: examshell [2h31]>
   - Use 2 terminais: um com o examshell, outro com vim + git.
   - Fechou o terminal sem querer? Rode ./exame.sh de novo e continue.
 
@@ -58,6 +61,9 @@ MODO TREINO:  ./treino.sh
 -------------------------
   - Menu com todos os exercicios por nivel ([ok] = ja passou).
   - "s 3" sorteia um exercicio do nivel 3 (igual na prova).
+  - O menu mostra seu progresso por nivel e sugere o proximo: digite "p".
+  - Depois de um SUCCESS, se tiver norminette, mostra avisos de norma
+    (no exame nao conta, mas nos projetos C00, C01... reprova).
   - Escreva em  treino/<exercicio>/  e digite grademe. Sem git, sem tempo.
   - ./treino.sh epur_str   vai direto para um exercicio.
 
@@ -128,3 +134,6 @@ ARMADILHAS QUE MAIS REPROVAM
 AVISO: a pontuacao e a espera entre correcoes sao uma aproximacao do
 examshell real. Os enunciados seguem os do banco de exercicios publico
 do exame, com um resumo em portugues no final de cada um.
+
+
+Gostou? Deixe uma estrela no repositorio: https://github.com/wlehtz/exam

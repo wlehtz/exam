@@ -8,7 +8,24 @@ source "$RAIZ/.motor/corretor.sh"
 PASTA="$RAIZ/treino"
 NIVEIS="0 1 2 3 4 5 extra"
 
-feito() { grep -q "treino OK $1\$\|exame OK $1 " "$RAIZ/progresso.txt" 2>/dev/null && echo "${VERDE}[ok]${RESET}" || echo "    "; }
+passou() { grep -q "treino OK $1\$\|exame OK $1 " "$RAIZ/progresso.txt" 2>/dev/null; }
+feito() { passou "$1" && echo "${VERDE}[ok]${RESET}" || echo "    "; }
+
+# resumo: quantos ja passou em cada nivel + sugestao do proximo
+resumo() {
+	local n ex tot ok linha="" sug=""
+	for n in $NIVEIS; do
+		tot=0; ok=0
+		for ex in $(listar_nivel "$n"); do
+			tot=$((tot + 1))
+			if passou "$ex"; then ok=$((ok + 1)); elif [ -z "$sug" ] && [ "$n" != "extra" ]; then sug="$ex"; fi
+		done
+		linha="$linha  N$n: $ok/$tot"
+	done
+	echo "${NEGRITO}Seu progresso:${RESET}$linha" | sed 's/Nextra/extra/'
+	[ -n "$sug" ] && echo "Sugestao: o proximo que voce ainda nao passou e ${AZUL}$sug${RESET}  (digite: p)"
+	SUGESTAO="$sug"
+}
 
 nome_nivel() {
 	case "$1" in
@@ -31,8 +48,10 @@ menu() {
 		done
 	done
 	echo
+	resumo
+	echo
 	echo "Digite o NUMERO do exercicio, ou  s N  para sortear um do nivel N"
-	echo "(ex: s 3), ou  q  para sair."
+	echo "(ex: s 3), p para a sugestao, ou  q  para sair."
 }
 
 trabalhar() {
@@ -49,11 +68,13 @@ trabalhar() {
 	echo "Comandos: grademe | subject | voltar"
 	while true; do
 		read -r -p "treino($ex)> " c || exit 0
+		c="$(printf '%s' "$c" | tr 'A-Z' 'a-z' | tr -d ' \t')"
 		case "$c" in
 			grademe)
 				trace="$RAIZ/traces/treino-$ex.trace"
 				if corrigir "$ex" "$PASTA/$ex" "$trace"; then
 					echo "$(date '+%d/%m %H:%M') treino OK $ex" >> "$RAIZ/progresso.txt"
+					aviso_norma "$PASTA/$ex" "$ex"
 				else
 					echo "$(date '+%d/%m %H:%M') treino KO $ex" >> "$RAIZ/progresso.txt"
 					echo "Trace completo: traces/treino-$ex.trace"
@@ -74,6 +95,9 @@ while true; do
 	read -r -p "> " r || exit 0
 	case "$r" in
 		q|sair) exit 0 ;;
+		p)
+			if [ -n "$SUGESTAO" ]; then trabalhar "$SUGESTAO"
+			else echo "Voce ja passou em todos os niveis 0 a 5!"; fi ;;
 		s\ *)
 			ex="$(sortear "${r#s }" "")"
 			if [ -n "$ex" ]; then trabalhar "$ex"

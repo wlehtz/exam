@@ -156,6 +156,33 @@ avisos_extras() { # pasta exercicio
        (entregue so o pedido; a.out, .o e main de teste nao vao no git)"
 }
 
+# o compilador aceita esta flag? (clang antigo da erro com flag desconhecida)
+_flag_ok() {
+	local t
+	t="$(mktemp -d)"
+	echo 'int x;' > "$t/t.c"
+	$CC -Werror "$1" -c "$t/t.c" -o "$t/t.o" >/dev/null 2>&1
+	local r=$?
+	rm -rf "$t"
+	return $r
+}
+
+# norminette (so aviso, nunca reprova): usada no modo treino
+aviso_norma() { # pasta exercicio
+	command -v norminette >/dev/null 2>&1 || return 0
+	local f arqs="" saida
+	_info "$2"
+	for f in $ARQUIVOS; do [ -f "$1/$f" ] && arqs="$arqs $1/$f"; done
+	[ -z "$arqs" ] && return 0
+	saida="$(norminette $arqs 2>&1)"
+	if echo "$saida" | grep -q "Error"; then
+		echo "${AMARELO}Aviso da norminette (no exame nao conta; nos projetos C00, C01... reprova):${RESET}"
+		echo "$saida" | grep -v ": OK!" | head -n 15
+	else
+		echo "${CINZA}norminette: OK${RESET}"
+	fi
+}
+
 # mostra no maximo 40 linhas de 300 caracteres (saida gigante nao trava a tela)
 _mostrar() {
 	local l c
@@ -178,7 +205,9 @@ corrigir() {
 	fornecido="$EXS/$ex/fornecido"
 	inc=(-I "$src")
 	[ -d "$fornecido" ] && inc=(-I "$fornecido" -I "$src")
-	[ -n "$EXTRA_FLAGS" ] && inc+=($EXTRA_FLAGS)
+	for f in $EXTRA_FLAGS; do
+		_flag_ok "$f" && inc+=("$f")
+	done
 	: > "$trace"
 
 	_ko() {

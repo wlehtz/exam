@@ -18,6 +18,7 @@ salvar() {
 MODO=$MODO
 NIVEL=$NIVEL
 NIVEL_MAX=$NIVEL_MAX
+NIVEL_INI=$NIVEL_INI
 EXATUAL=$EXATUAL
 PONTOS=$PONTOS
 ERROS_NIVEL=$ERROS_NIVEL
@@ -33,10 +34,10 @@ EOF
 }
 
 base_nivel() {
-	if [ "$MODO" = "final" ]; then
-		local b=(10 15 15 20 20 20); echo "${b[$1]}"
-	else
+	if [ "$MODO" = "semanal" ]; then
 		local b=(16 16 20 24 24); echo "${b[$1]}"
+	else
+		local b=(10 15 15 20 20 20); echo "${b[$1]}"
 	fi
 }
 
@@ -54,6 +55,8 @@ fmt_tempo() {
 	printf '%dhrs, %dmin and %dsec' $((s / 3600)) $(((s % 3600) / 60)) $((s % 60))
 }
 
+tempo_curto() { local s; s=$(restante); [ $s -lt 0 ] && s=0; printf '%dh%02d' $((s / 3600)) $(((s % 3600) / 60)); }
+
 linha() { echo "================================================================================"; }
 
 dar_exercicio() {
@@ -70,6 +73,7 @@ status() {
 	linha
 	echo "You are currently at level ${NEGRITO}$NIVEL${RESET} (of $NIVEL_MAX)"
 	echo "Your current grade is ${NEGRITO}$PONTOS${RESET}/100"
+	[ "$MODO" = "focado" ] && echo "${CINZA}(treino focado: comecou no nivel $NIVEL_INI, a nota nao chega a 100)${RESET}"
 	echo
 	echo "Assignments:"
 	echo "  Level $NIVEL:"
@@ -93,6 +97,7 @@ ajuda() {
 	echo "Comandos do examshell:"
 	echo "  status   - nivel, nota, exercicio atual e tempo"
 	echo "  grademe  - manda corrigir o que esta no git (faca o push antes!)"
+	echo "  subject  - mostra o enunciado do exercicio atual (extra do simulador)"
 	echo "  modo     - muda a espera e o que acontece quando voce erra"
 	echo "  finish   - encerra o exame"
 	echo "  help     - esta ajuda"
@@ -110,7 +115,11 @@ fim_exame() {
 	if [ $NIVEL -gt $NIVEL_MAX ]; then
 		echo "Nivel alcancado: ${NEGRITO}TODOS (0 a $NIVEL_MAX)${RESET}   Nota: ${NEGRITO}$PONTOS/100${RESET}"
 	else
-		echo "Voce parou no nivel ${NEGRITO}$NIVEL${RESET} (passou dos niveis 0 a $((NIVEL - 1)))   Nota: ${NEGRITO}$PONTOS/100${RESET}"
+		if [ "$NIVEL" -le "${NIVEL_INI:-0}" ]; then
+			echo "Voce parou no nivel ${NEGRITO}$NIVEL${RESET} (nao passou nenhum nivel)   Nota: ${NEGRITO}$PONTOS/100${RESET}"
+		else
+			echo "Voce parou no nivel ${NEGRITO}$NIVEL${RESET} (passou dos niveis ${NIVEL_INI:-0} a $((NIVEL - 1)))   Nota: ${NEGRITO}$PONTOS/100${RESET}"
+		fi
 	fi
 	echo "Exercicios errados: $ERROS_TOTAL   Tempo usado: $(fmt_tempo $(( $(date +%s) - INICIO )))"
 	linha
@@ -159,8 +168,15 @@ novo_exame() {
 	echo "Que tipo de exame?"
 	echo "  1) Prova FINAL da Piscina  (8 horas, niveis 0 a 5)"
 	echo "  2) Exame semanal           (4 horas, niveis 0 a 4)"
-	r="$(perguntar "(1/2) > " "1 2")"
+	echo "  3) Treino FOCADO           (2 horas, comeca no nivel que voce escolher)"
+	r="$(perguntar "(1/2/3) > " "1 2 3")"
+	NIVEL_INI=0
 	if [ "$r" = "2" ]; then MODO=semanal; NIVEL_MAX=4; DURACAO=$((4 * 3600))
+	elif [ "$r" = "3" ]; then
+		MODO=focado; NIVEL_MAX=5; DURACAO=$((2 * 3600))
+		echo
+		echo "Comecar em qual nivel? (0 a 5)  Ex: 3 para treinar o nivel 3 em diante."
+		NIVEL_INI="$(perguntar "> " "0 1 2 3 4 5")"
 	else MODO=final; NIVEL_MAX=5; DURACAO=$((8 * 3600)); fi
 	LIBERA=0
 	configurar_modo
@@ -176,7 +192,7 @@ novo_exame() {
 	git clone -q "$EST/rendu.git" "$RAIZ/rendu" 2>/dev/null
 	git -C "$RAIZ/rendu" config user.name "exam" >/dev/null
 	git -C "$RAIZ/rendu" config user.email "exam@student.42sp.org.br" >/dev/null
-	NIVEL=0; PONTOS=0; ERROS_NIVEL=0; ERROS_TOTAL=0; LIBERA=0; NGRADE=0; ULTIMO=""
+	NIVEL=$NIVEL_INI; PONTOS=0; ERROS_NIVEL=0; ERROS_TOTAL=0; LIBERA=0; NGRADE=0; ULTIMO=""
 	INICIO=$(date +%s)
 	dar_exercicio ""
 	salvar
@@ -334,16 +350,17 @@ ajuda
 echo
 while true; do
 	if [ "$(restante)" -le 0 ]; then echo "${VERMELHO}Time's up!${RESET}"; fim_exame; fi
-	read -r -p "examshell> " cmd || break
+	read -r -p "examshell [$(tempo_curto)]> " cmd || break
 	if [ "$(restante)" -le 0 ]; then echo "${VERMELHO}Time's up!${RESET}"; fim_exame; fi
 	cmd="$(printf '%s' "$cmd" | tr 'A-Z' 'a-z' | tr -d ' \t')"
 	case "$cmd" in
 		status) status ;;
 		grademe) grademe ;;
 		modo) configurar_modo; salvar ;;
+		subject) cat "$RAIZ/subjects/$EXATUAL/subject.en.txt"; echo ;;
 		finish)
 			sim "$(perguntar "Tem certeza que quer encerrar o exame? (y/n) " "y n yes no s sim nao")" && fim_exame ;;
 		help|"") ajuda ;;
-		*) echo "Unknown command: $cmd  (status, grademe, modo, finish, help)" ;;
+		*) echo "Unknown command: $cmd  (status, grademe, subject, modo, finish, help)" ;;
 	esac
 done

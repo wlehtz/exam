@@ -6,9 +6,16 @@
 INSTALAR NO COMPUTADOR DA 42
 ----------------------------
   cd ~
-  tar -xzf ~/Downloads/treino_exame_42.tar.gz
-  cd treino_exame_42
-  chmod +x *.sh
+  git clone https://github.com/wlehtz/exam.git
+  cd exam
+  ./exame.sh        (ou ./treino.sh)
+
+ATUALIZAR para a versao mais nova (dentro da pasta exam):
+  git pull
+
+A versao aparece no topo quando voce abre o ./exame.sh ou o ./treino.sh.
+(Se voce ainda usa a pasta treino_exame_42 do arquivo .tar.gz, ela e a
+versao ANTIGA: use a pasta exam clonada do GitHub.)
 
 So usa bash, cc, nm e git (ja existem la). Nada para instalar.
 
@@ -33,8 +40,13 @@ Funciona como o examshell:
 
   - O grademe corrige SO o que foi enviado com push. Esqueceu o push =
     "Nothing turned in" = conta como erro (igual na prova!).
-  - Errou: voce recebe OUTRO exercicio do mesmo nivel, valendo menos
-    pontos (100% -> 60% -> 45% -> 30%...).
+  - Errou: voce escolhe no inicio do exame o que acontece:
+      1) recebe OUTRO exercicio do mesmo nivel, valendo menos pontos
+         (100% -> 60% -> 45% -> 30%...)  <- igual na prova
+      2) continua no MESMO exercicio ate acertar  <- bom para aprender
+    Cada correcao mostra no topo "CORRIGINDO: <exercicio>", e quando o
+    exercicio troca aparece "SEU EXERCICIO AGORA E: <novo>". O status
+    mostra a "Ultima correcao" para voce nao se perder.
   - Modo realista: depois de cada erro tem espera para o proximo grademe
     (30s, 1min, 2min, 4min, ate 5min).
   - Comandos: status | grademe | finish | help

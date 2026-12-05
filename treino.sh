@@ -65,6 +65,7 @@ trabalhar() {
 	done
 }
 
+echo "${NEGRITO}Treino livre${RESET} - versao $(cat "$MOTOR/VERSAO" 2>/dev/null)  (para atualizar: git pull)"
 if [ -n "$1" ]; then trabalhar "$1"; exit 0; fi
 
 while true; do

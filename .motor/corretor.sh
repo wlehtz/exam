@@ -167,7 +167,7 @@ corrigir() {
 	: > "$trace"
 
 	_ko() {
-		echo "${VERMELHO}>>>>>>>>>> FAILURE <<<<<<<<<<${RESET}"
+		echo "${VERMELHO}>>>>>>>>>> $ex: FAILURE <<<<<<<<<<${RESET}"
 		echo "$1"
 		{
 			echo "= Host-specific information ======================================="
@@ -279,7 +279,7 @@ Permitidas neste exercicio: ${PERMITIDAS:-nenhuma}"; return 1
 		return 1
 	fi
 
-	echo "${VERDE}>>>>>>>>>> SUCCESS <<<<<<<<<<${RESET}  ($total/$total testes)"
+	echo "${VERDE}>>>>>>>>>> $ex: SUCCESS <<<<<<<<<<${RESET}  ($total/$total testes)"
 	{ echo "$(date)  exercicio: $ex"; echo "SUCCESS ($total testes)"; } >> "$trace"
 	rm -rf "$tmp"
 	return 0

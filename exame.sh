@@ -27,6 +27,8 @@ DURACAO=$DURACAO
 LIBERA=$LIBERA
 REALISTA=$REALISTA
 NGRADE=$NGRADE
+REPETIR=$REPETIR
+ULTIMO="$ULTIMO"
 EOF
 }
 
@@ -78,6 +80,10 @@ status() {
 	echo "Of course, you must still respect the file names specified in the subject."
 	echo
 	echo "The end date for this exam is in: $(fmt_tempo "$(restante)")"
+	if [ -n "$ULTIMO" ]; then
+		echo
+		echo "${CINZA}Ultima correcao: $ULTIMO${RESET}"
+	fi
 	linha
 }
 
@@ -123,6 +129,12 @@ novo_exame() {
 	echo "(30s, 1min, 2min, 4min... ate 5min), como acontece no examshell."
 	read -r -p "(s/n) > " r
 	if [ "$r" = "n" ] || [ "$r" = "N" ]; then REALISTA=0; else REALISTA=1; fi
+	echo
+	echo "Quando voce errar um exercicio:"
+	echo "  1) recebe OUTRO exercicio do mesmo nivel (igual na prova)"
+	echo "  2) continua no MESMO exercicio ate acertar (bom para aprender)"
+	read -r -p "> " r
+	if [ "$r" = "2" ]; then REPETIR=1; else REPETIR=0; fi
 
 	if [ -d "$RAIZ/rendu" ] && [ -n "$(ls -A "$RAIZ/rendu" | grep -v '^.git$')" ]; then
 		mkdir -p "$RAIZ/.backup"
@@ -135,7 +147,7 @@ novo_exame() {
 	git clone -q "$EST/rendu.git" "$RAIZ/rendu" 2>/dev/null
 	git -C "$RAIZ/rendu" config user.name "exam" >/dev/null
 	git -C "$RAIZ/rendu" config user.email "exam@student.42sp.org.br" >/dev/null
-	NIVEL=0; PONTOS=0; ERROS_NIVEL=0; ERROS_TOTAL=0; LIBERA=0; NGRADE=0
+	NIVEL=0; PONTOS=0; ERROS_NIVEL=0; ERROS_TOTAL=0; LIBERA=0; NGRADE=0; ULTIMO=""
 	INICIO=$(date +%s)
 	dar_exercicio ""
 	salvar
@@ -143,7 +155,7 @@ novo_exame() {
 
 # ------------------------------------------------------------- grademe
 grademe() {
-	local agora src tmp trace v espera
+	local agora src tmp trace v espera ok
 	agora=$(date +%s)
 	if [ $agora -lt $LIBERA ]; then
 		echo "${AMARELO}You must wait $((LIBERA - agora)) seconds before grading again.${RESET}"
@@ -155,6 +167,12 @@ grademe() {
 	[ "$r" = "y" ] || [ "$r" = "yes" ] || [ "$r" = "s" ] || return
 
 	NGRADE=$((NGRADE + 1))
+	local corrigido=$EXATUAL
+	echo
+	linha
+	echo "  CORRIGINDO: ${NEGRITO}$corrigido${RESET}  (nivel $NIVEL)"
+	echo "  O corretor procura: rendu/$corrigido/  no seu git"
+	linha
 	tmp="$(mktemp -d)"
 	printf "Fetching your repository"
 	git clone -q "$EST/rendu.git" "$tmp/repo" 2>/dev/null
@@ -167,7 +185,7 @@ grademe() {
 	src="$tmp/repo/$EXATUAL"
 
 	if [ ! -d "$src" ] || [ -z "$(ls -A "$src" 2>/dev/null)" ]; then
-		echo "${VERMELHO}>>>>>>>>>> FAILURE <<<<<<<<<<${RESET}"
+		echo "${VERMELHO}>>>>>>>>>> $EXATUAL: FAILURE <<<<<<<<<<${RESET}"
 		{
 			echo "Nothing turned in: nao existe a pasta '$EXATUAL/' no seu repositorio (git)."
 			if [ -d "$RAIZ/rendu/$EXATUAL" ] && [ -n "$(ls -A "$RAIZ/rendu/$EXATUAL" 2>/dev/null)" ]; then
@@ -176,7 +194,11 @@ grademe() {
 				echo "Faltou:  git add $EXATUAL/  &&  git commit -m \"$EXATUAL\"  &&  git push"
 			else
 				diagnosticar "$tmp/repo" "$EXATUAL" rendu
-				echo "Depois de arrumar: git add -A  &&  git commit -m \"$EXATUAL\"  &&  git push"
+				if [ "$REPETIR" = "1" ]; then
+					echo "Depois de arrumar: git add -A  &&  git commit -m \"$EXATUAL\"  &&  git push"
+				else
+					echo "Da proxima vez: cada exercicio vai numa pasta com o nome dele."
+				fi
 			fi
 		} > "$trace"
 		cat "$trace"
@@ -190,7 +212,8 @@ grademe() {
 	if [ $ok -eq 0 ]; then
 		v=$(valor_atual)
 		PONTOS=$((PONTOS + v))
-		echo "${VERDE}You passed this assignment! +$v points.  Grade: $PONTOS/100${RESET}"
+		echo "${VERDE}You passed $corrigido! +$v points.  Grade: $PONTOS/100${RESET}"
+		ULTIMO="$corrigido -> SUCCESS"
 		echo "$(date '+%d/%m %H:%M') exame OK $EXATUAL (nivel $NIVEL)" >> "$RAIZ/progresso.txt"
 		if [ $NIVEL -ge $NIVEL_MAX ]; then
 			echo "${VERDE}Voce completou TODOS os niveis!${RESET}"
@@ -210,11 +233,25 @@ grademe() {
 			LIBERA=$(( $(date +%s) + espera ))
 			echo "${AMARELO}Proximo grademe liberado em ${espera}s.${RESET}"
 		fi
-		local antigo=$EXATUAL
-		dar_exercicio "$antigo"
+		ULTIMO="$corrigido -> FAILURE  (trace: ${trace#$RAIZ/})"
 		echo
-		echo "You have a new assignment at the same level: ${AZUL}$EXATUAL${RESET} for $(valor_atual) potential points."
-		echo "(Seu codigo de $antigo continua no git, mas agora o exercicio e outro.)"
+		linha
+		if [ "$REPETIR" = "1" ]; then
+			echo "  ${VERMELHO}$corrigido: FAILURE${RESET}"
+			echo "  Voce continua no MESMO exercicio: ${AZUL}${NEGRITO}$corrigido${RESET}"
+			echo "  Arrume, faca git add/commit/push e rode grademe de novo."
+		else
+			dar_exercicio "$corrigido"
+			echo "  ${VERMELHO}$corrigido: FAILURE${RESET}  (esse exercicio acabou)"
+			echo
+			echo "  Como na prova, voce recebeu OUTRO exercicio do mesmo nivel:"
+			echo "  >>> SEU EXERCICIO AGORA E: ${AZUL}${NEGRITO}$EXATUAL${RESET} <<<"
+			echo
+			echo "  Enunciado : subjects/$EXATUAL/subject.en.txt"
+			echo "  Entregar em: rendu/$EXATUAL/$EXATUAL.c"
+			echo "  (o que voce fez para $corrigido nao vale mais)"
+		fi
+		linha
 	fi
 	salvar
 	echo
@@ -225,6 +262,7 @@ grademe() {
 clear 2>/dev/null
 linha
 echo "  ${NEGRITO}examshell (treino)${RESET} - simulador da prova da Piscina 42"
+echo "  versao $(cat "$MOTOR/VERSAO" 2>/dev/null)   |   para atualizar: git pull"
 linha
 if ! command -v git >/dev/null 2>&1; then echo "Precisa do git instalado."; exit 1; fi
 mkdir -p "$EST"
